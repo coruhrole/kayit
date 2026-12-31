@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Röle ve redresör kayıtları</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0e17);--ink:light-dark(#10131c,#eef0f7);--dim:light-dark(#555c6e,#a4abbd);--zone:light-dark(#eef2ff,#151b2e);--line:light-dark(#c3cbe2,#35405f);--blue:light-dark(#1240e0,#8ea6ff);--red:light-dark(#c4320f,#ff8f70);--strip:#1240e0;--field:light-dark(#fff,#0b0e17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;font-stretch:112%}h2{font-size:24px;line-height:1.2;font-weight:750}h3{font-size:18px}
+a{color:inherit}.dim{color:var(--dim)}.num{font-variant-numeric:tabular-nums}
+button,.btn{font:inherit;font-weight:600;line-height:1.2;min-height:44px;padding:10px 16px;border:1.5px solid var(--blue);background:transparent;color:var(--blue);border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.main{background:var(--strip);border-color:var(--strip);color:#fff}button:disabled{opacity:.5;cursor:default}button.small{font-size:14px;padding:8px 12px}button.danger{color:var(--red);border-color:var(--red)}
+input,textarea,select{font:inherit;font-size:16px;line-height:1.4;width:100%;min-height:44px;padding:9px 11px;border:1.5px solid var(--line);border-radius:4px;background:var(--field);color:var(--ink)}
+label{display:block;font-weight:600;font-size:15px}label input,label textarea,label select{margin-top:5px;font-weight:400}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><script>
+/* AYARLAR: Supabase projenizin adresi ve "publishable" anahtarı. "secret" anahtarını buraya asla yazmayın. */
+const AYAR={url:"https://fykhhappzeromgppmlur.supabase.co",anahtar:"sb_publishable_3vjTDwatso0vV5zcSmS8DA_dZT8AIp9"};
+</script><style>
+:root{--bg:light-dark(#fff,#0d111b);--zone:light-dark(#f3f5fb,#161c2b);--line:light-dark(#dbe0ec,#2c354b);--strip:#1240e0}
+body{font-size:16px}button,.btn,input,textarea,select,dialog{border-radius:10px}h1{font-stretch:100%;font-size:clamp(30px,4.4vw,44px)}
+button,.btn{border-color:var(--line)}button.main{border-color:var(--strip)}button.danger{border-color:var(--line)}
+.buyuk{min-height:52px;padding-inline:28px;font-size:17px}.sessiz{border:0;padding-inline:0;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+</style></head><body>
+<style>
+header{background:var(--strip);color:#fff;padding:12px max(5vw,16px)}header .in{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;justify-content:space-between}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}nav a{min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:none}nav a:hover{text-decoration:underline}nav a+a::before{content:"/";margin-right:8px;opacity:.7}header :focus-visible{outline-color:#fff}
+#durum{font-size:14px;display:flex;align-items:center;gap:8px}#durum::before{content:"";width:10px;height:10px;border-radius:50%;border:2px solid #fff}#durum.on::before{background:#fff}
+#uyari{background:var(--zone);padding:12px max(5vw,16px)}
+</style>
+<header><div class="in"><nav id="yol" aria-label="Konum"><a href="#ana">Röle ve redresör kayıtları</a></nav><div style="display:flex;gap:16px;align-items:center"><div id="durum" role="status">Bağlanıyor</div><button id="cikis" class="small" style="color:#fff;border-color:#fff" hidden>Çıkış</button></div></div></header>
+<div id="uyari" hidden><div class="in"></div></div>
+<style>
+.head{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;margin-bottom:28px}.head p{margin-top:8px}.head label{flex:0 1 300px}
+/* tek hat şeması: bara ve fiderler */
+.bara{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 14px;border-top:8px solid var(--ink)}
+.bara li{position:relative;padding-top:44px}.bara li::before{content:"";position:absolute;top:0;left:28px;height:44px;border-left:3px solid var(--ink)}.bara li::after{content:"";position:absolute;top:14px;left:21.5px;width:16px;height:16px;background:var(--bg);border:3px solid var(--ink)}
+.bara a{display:flex;flex-direction:column;justify-content:space-between;gap:36px;height:100%;min-height:210px;padding:18px 14px;background:var(--strip);color:#fff;text-decoration:none;border-radius:4px}.bara a:hover{background:#0c2fae}.bara .depo a{background:#b32c0c}.bara .depo a:hover{background:#8f2208}
+.bara b{font-size:clamp(18px,1.75vw,23px);line-height:1.1;font-weight:800}.bara .n{font-size:40px;line-height:1;font-weight:800;display:block}
+.ilce{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:0 28px}
+.ilce a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;border-bottom:1.5px solid var(--line);text-decoration:none;font-weight:650;font-size:18px}.ilce a:hover{color:var(--blue);border-color:var(--blue)}.ilce small{font-weight:400;font-size:14px;color:var(--dim);white-space:nowrap}
+.tur{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;border-top:8px solid var(--ink)}.tur a{margin-top:32px;position:relative;padding:24px;border-radius:4px;background:var(--strip);color:#fff;text-decoration:none;display:grid;gap:24px}.tur a+a{background:#b32c0c}.tur a::before{content:"";position:absolute;bottom:100%;left:44px;height:32px;border-left:3px solid var(--ink)}.tur svg{width:84px;height:84px}.tur b{font-size:clamp(22px,4vw,34px);line-height:1.1;font-weight:800;display:block}
+@media(max-width:800px){.bara{grid-template-columns:minmax(0,1fr);border-top:0;border-left:8px solid var(--ink);gap:12px}.bara li{padding:0 0 0 34px}.bara li::before{top:50%;left:0;height:0;width:34px;border-left:0;border-top:3px solid var(--ink)}.bara li::after{top:calc(50% - 6.5px);left:9px}.bara a{min-height:76px;flex-direction:row;align-items:center;gap:12px}.bara .n{font-size:28px;text-align:right}.bara span{text-align:right;font-size:14px}.tur a{padding:18px}.tur svg{width:60px;height:60px}}
+.sekme{display:grid;grid-template-columns:1fr 1fr;margin-bottom:16px}.sekme button{border-radius:0}.sekme [aria-pressed=true]{background:var(--strip);color:#fff;border-color:var(--strip)}.sec{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.sec legend{font-weight:600;font-size:15px;padding:0;margin-bottom:5px}.sec label{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--field)}.sec input{width:20px;height:20px;min-height:20px;margin:0}
+.kabin{list-style:none;margin:14px 0 0;padding:0;columns:2;column-gap:36px}.kabin>li{break-inside:avoid;border-bottom:1.5px solid var(--line)}.kabin summary{min-height:48px;padding:10px 0;cursor:pointer}.kabin summary small{display:block;padding-left:17px;font-size:14px;color:var(--dim)}.kabin ol{list-style:none;margin:0 0 14px;padding:0}.kabin ol li{display:grid;grid-template-columns:44px minmax(0,1fr);font-size:15px;padding:3px 0}.btn{text-decoration:none}.onay{display:flex;align-items:center;gap:10px;min-height:44px}.onay input{width:22px;min-height:22px;height:22px;margin:0}@media(max-width:700px){.kabin{columns:1}}
+.zone{background:var(--zone)}
+.son{list-style:none;padding:0;margin:14px 0 0}.son a{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:4px 20px;padding:13px 0;border-top:1.5px solid var(--line);text-decoration:none}.son a:hover b{text-decoration:underline}@media(max-width:600px){.son a{grid-template-columns:minmax(0,1fr) auto}.son .t{grid-column:1/-1;font-size:14px}}
+.iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}@media(max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--zone);padding:clamp(16px,2.4vw,26px);border-radius:4px;display:grid;gap:18px}
+.foto{display:flex;flex-wrap:wrap;gap:10px}.foto button{flex:1 1 150px}#kamera{display:none}@media(pointer:coarse){#kamera{display:inline-flex}}
+#onizle{display:flex;gap:12px;align-items:center}#onizle img{width:88px;height:88px;object-fit:cover;border-radius:4px}
+.sat{display:grid;grid-template-columns:minmax(0,3.4fr) minmax(0,6fr) minmax(0,1.7fr) 44px;gap:6px;margin-top:8px}.sat button{padding:0;border-color:var(--line);color:var(--dim)}.sat.bas{font-size:14px;color:var(--dim);margin:0}
+@media(max-width:600px){.sat{grid-template-columns:minmax(0,1fr) 72px 44px}.sat [id^=deger]{grid-row:2;grid-column:1/-1}.sat.bas{display:none}.sat+.sat{margin-top:14px}}.sat .suphe{border-color:var(--red);border-width:2.5px}.sat .sabit{border-color:transparent;background:transparent;font-weight:600;padding-left:0}
+.kay{list-style:none;margin:0;padding:0}.kay li{border-top:1.5px solid var(--line);padding:18px 0}.kay li.yeni{animation:p 2.5s}@keyframes p{0%{background:var(--zone)}}
+.kay .ust{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px}.kay time{font-weight:700;font-size:18px}.kay dl{margin:12px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px 18px}.kay dt{font-size:14px;color:var(--dim)}.kay dd{margin:0;font-size:18px;font-weight:700;overflow-wrap:anywhere}.kay dd small{font-size:14px;font-weight:500}
+.kay .alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}.kay img{height:96px;max-width:100%;border-radius:4px;display:block}.kay .not{margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}.bos{padding:26px 0;border-top:1.5px solid var(--line)}
+#mesaj:empty,#fdurum:empty{display:none}.hata{color:var(--red);font-weight:600}
+
+.hero{background:var(--strip);color:#fff;padding:clamp(20px,4vw,44px) max(5vw,16px) clamp(32px,5vw,56px)}.hero label{margin:22px 0 7px}.hero input{max-width:640px;min-height:56px;font-size:18px;border-color:transparent;padding-inline:18px;background:light-dark(#fff,#0d111b)}.hero :focus-visible{outline-color:#fff}
+.ince{padding-top:0}.iller{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.iller a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;padding:20px 22px;background:var(--zone);border-radius:14px;text-decoration:none;border:1.5px solid transparent}.iller a:hover{border-color:var(--blue)}.iller b{font-size:21px;line-height:1.2}.iller .n{font-size:34px;font-weight:800;line-height:1;grid-row:1/3;grid-column:2;color:var(--blue)}.iller .alt2{font-size:14px;color:var(--dim)}
+.iller .depo a{background:#b32c0c;color:#fff}.iller .depo .n,.iller .depo .alt2{color:#fff}
+.son a{border-top-width:1px;padding:15px 0}.yonet{margin-top:32px;border-top:1px solid var(--line);padding-top:14px}summary{cursor:pointer;min-height:44px;display:list-item;align-content:center;font-weight:600}
+.tur{border-top:0;gap:14px}.tur a{margin-top:0;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px;border-radius:14px;padding:20px}.tur a::before{display:none}.tur svg{width:56px;height:56px}.tur b{font-size:clamp(20px,3vw,26px)}
+.kabin>li,.ilce a{border-bottom-width:1px}
+dialog.genis{width:min(760px,calc(100vw - 24px))}dialog form{background:var(--bg)}
+#satirlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}.al small{font-weight:400;color:var(--dim)}.al .suphe{border:2.5px solid var(--red)}.sat{grid-column:1/-1;margin:0!important}
+.bilgi{background:var(--zone);border-radius:10px;padding:14px 18px;margin-bottom:20px;font-weight:600}
+.sekme{max-width:480px;background:var(--zone);border-radius:12px;padding:4px}.sekme button{border:0;border-radius:9px;color:var(--ink)}
+.kay{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.kay li{border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;display:grid;gap:8px}.kay li.bosk,.kay li.dim,.kay li.hata{border:0;padding:12px 0;grid-column:1/-1}.kay .ust{flex-wrap:nowrap;align-items:start}.kay h3{line-height:1.3;overflow-wrap:anywhere}.kucuk{font-size:14px}
+.rozet{flex:none;font-size:13px;font-weight:650;padding:3px 10px;border-radius:20px;background:var(--zone);color:var(--blue)}.rozet.demontaj{color:var(--red)}.tam{width:100%}.kay dl{grid-template-columns:repeat(auto-fill,minmax(min(100%,130px),1fr));margin-top:4px}.kay dd{font-size:16px}
+.kay h4{margin:14px 0 4px;font-size:14px}.fyazi{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--zone);border-radius:10px;padding:12px 14px;font-size:15px}
+.bulgu{list-style:none;margin:14px 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:14px;align-items:start}.bulgu>li{border:1.5px solid var(--line);border-radius:14px;padding:14px 18px}.bulgu a{text-decoration:none}.bulgu .bas{display:block;padding-bottom:8px}.bulgu .bas b{font-size:18px}.bulgu .bas small{display:block;color:var(--dim);font-size:14px}.bulgu ul{list-style:none;margin:0;padding:0}.bulgu ul a{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.bulgu a:hover b{color:var(--blue)}
+.kab{display:block;padding:11px 0;text-decoration:none}.kab:hover b{color:var(--blue)}.kab small{display:block;font-size:14px;color:var(--dim)}
+.hucreler{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}.hucreler a{display:block;height:100%;padding:16px 18px;background:var(--zone);border:1.5px solid transparent;border-radius:14px;text-decoration:none}.hucreler a:hover{border-color:var(--blue)}.hucreler b{display:block;font-size:17px;margin-bottom:6px;overflow-wrap:anywhere}.hucreler small{display:block;font-size:14px;color:var(--dim);overflow-wrap:anywhere}
+.hekle{background:none;padding:0;margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;align-items:end}.hekle label{flex:0 1 340px}
+#hForm{background:none;padding:0;gap:0}.ikili{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.panel{background:var(--zone);border-radius:14px;padding:clamp(16px,2.4vw,26px);display:grid;gap:14px}.alanlar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-items:end}.panel .suphe{border:2.5px solid var(--red)}.cek{display:none}@media(pointer:coarse){.cek{display:inline-flex}}.hdur:empty,#hMesaj:empty{display:none}
+fieldset.panel{border:0;margin:0}.kol{display:grid;gap:14px;align-content:start}.kolb{margin:0}.pic{display:grid;gap:14px}#hSok{border:1.5px solid var(--line);border-radius:14px;padding:18px 20px}.sok{list-style:none;margin:12px 0;padding:0;display:grid;gap:14px}.sok li{display:flex;gap:14px;align-items:start}.sok img{width:72px;height:72px;object-fit:cover;border-radius:10px;display:block}.sok .rozet{display:inline-block;margin-top:6px}
+.tek{max-width:760px}.tek .panel{margin-bottom:0}#hTabs{margin-bottom:18px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px}#hp_hucre.at .alanlar label:nth-child(-n+4){display:none}#hTabs button{padding-inline:6px}.xsec{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;max-width:560px;margin-bottom:14px}#xMesaj,#xkMesaj,#xRolM{margin:10px 0 0}.kvar[hidden]{display:none}.kab .kvar{margin:0 0 0 6px;vertical-align:1px}.kvar{justify-self:start;align-self:flex-start;display:inline-block;margin:2px 0 4px;padding:2px 10px;border-radius:99px;background:#123fe0;color:#fff;font-size:13px;font-weight:600}body.yonsuz #alanKutu{display:none}.alanlar2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 36px;max-width:820px;margin-top:14px}.alan p{margin:0;display:block}.alan>p:first-child{display:flex;justify-content:space-between;gap:12px}.cubuk{height:12px;border-radius:99px;background:#dfe3ee;margin:8px 0;overflow:hidden}.cubuk i{display:block;height:100%;border-radius:99px;background:#123fe0}.uyar .cubuk i{background:#c77700}.kritik .cubuk i{background:#b42a0c}.kritik b:last-child{color:#b42a0c}.gfoto{margin:0 0 36px}.gfoto h2{margin-bottom:10px}#gfKutu .fx{display:block;width:min(100%,460px)}#gfKutu img{display:block;width:100%;height:320px;object-fit:cover;border-radius:12px}#gfKutu p{margin:0}.gfb{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#gfMesaj{margin:8px 0 0}#gfKutu .fx button{top:8px;right:8px}.yapi{margin:0 0 20px;max-width:370px}.yapi p{margin:6px 0 0}
+#salt{margin:0;padding:60px 20px;text-align:center;font-weight:600;font-size:18px}body.salt #sayfa,body.yonsuz .yonet{display:none!important}.kaybar{position:sticky;bottom:0;background:var(--bg);padding:14px 0;margin-top:12px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}@media(max-width:900px){.ikili{grid-template-columns:minmax(0,1fr)}}@media(max-width:480px){.alanlar{grid-template-columns:minmax(0,1fr)}}
+.fform{max-width:640px;border-radius:14px}#fCek{display:none}@media(pointer:coarse){#fCek{display:inline-flex}}.fon{display:flex;flex-wrap:wrap;gap:10px}.fon:empty,#fMesaj:empty{display:none}.fon span{position:relative}.fon img{width:92px;height:92px;object-fit:cover;border-radius:10px;display:block}.fon button,.fx button{position:absolute;top:-8px;right:-8px;min-width:32px;width:auto;height:32px;min-height:0;padding:0;border-radius:99px;background:var(--bg);font-size:18px;line-height:1}.fx{position:relative;display:inline-block}.gal .fx{display:block}.gal .fx button{top:6px;right:6px}.fon button[data-emin],.fx button[data-emin]{padding:0 12px;background:#b42a0c;border-color:#b42a0c;color:#fff;font-size:14px;z-index:1}.fgrup{margin:24px 0 12px}.gal{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:16px}.gal li{border:1.5px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start}.gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}.gal p{overflow-wrap:anywhere;padding-inline:4px}@media(max-width:480px){.gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tarih{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:5px}.tarih input{margin:0}
+#cikis{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+#ara{max-width:480px;display:block}.kabin summary small{font-weight:400}dialog{overflow:auto}.sec label{border-radius:10px}
+@media(max-width:800px){.iller{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.iller a{padding:16px;grid-template-columns:minmax(0,1fr)}.iller b{font-size:18px}.iller .n{grid-row:auto;grid-column:1;font-size:30px;margin-top:8px}}
+@media(max-width:600px){#satirlar{grid-template-columns:minmax(0,1fr)}.buyuk{width:100%}.tur{gap:10px}.tur a{grid-template-columns:minmax(0,1fr);padding:16px;gap:10px}nav a{font-size:15px}}
+</style>
+<p id="salt" role="status" hidden></p><main id="sayfa"></main>
+<style>dialog{border:0;border-radius:4px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#0008}dialog form{border-radius:0}</style>
+<dialog id="aktar" aria-labelledby="aBas"><form id="aForm" autocomplete="off"><div><h2 id="aBas"></h2><p id="aNe" class="dim" style="margin-top:6px"></p></div>
+<label for="aTar" id="aTarKutu">Demontaj tarihi<span class="tarih"><input type="date" id="aTar"><button type="button" class="small" id="aBugun">Bugün</button></span></label>
+<label for="aIl"><span id="aSoru"></span><select id="aIl"></select></label>
+<label id="aMTarKutu" for="aMTar" hidden>Montaj tarihi<span class="tarih"><input type="date" id="aMTar"><button type="button" class="small" id="aMBugun">Bugün</button></span></label><div id="aYer" style="display:grid;gap:18px"><label for="aIlce">İlçe<select id="aIlce"></select></label><label for="aKabin">Kabin<input id="aKabin" list="aSecenek" maxlength="200" placeholder="Yazıp listeden seçin"></label><datalist id="aSecenek"></datalist><p id="aNot" class="dim" style="font-size:14px;margin-top:-12px" hidden>Bu ad listede yok; yazdığınız gibi kaydedilir.</p><label for="aHucre" id="aHucreKutu" hidden>Hücre<select id="aHucre"></select></label></div>
+<p id="aMesaj" role="status"></p><div class="foto"><button class="main" id="aTamam">Aktar</button><button type="button" id="aKapat">Vazgeç</button></div></form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+const ILLER=[["Trabzon",["Ortahisar","Akçaabat","Araklı","Arsin","Beşikdüzü","Çarşıbaşı","Çaykara","Dernekpazarı","Düzköy","Hayrat","Köprübaşı","Maçka","Of","Sürmene","Şalpazarı","Tonya","Vakfıkebir","Yomra"]],
+["Giresun",["Merkez","Alucra","Bulancak","Çamoluk","Çanakçı","Dereli","Doğankent","Espiye","Eynesil","Görele","Güce","Keşap","Piraziz","Şebinkarahisar","Tirebolu","Yağlıdere"]],
+["Artvin",["Merkez","Ardanuç","Arhavi","Borçka","Hopa","Kemalpaşa","Murgul","Şavşat","Yusufeli"]],
+["Rize",["Merkez","Ardeşen","Çamlıhemşin","Çayeli","Derepazarı","Fındıklı","Güneysu","Hemşin","İkizdere","İyidere","Kalkandere","Pazar"]],
+["Gümüşhane",["Merkez","Kelkit","Köse","Kürtün","Şiran","Torul"]]];
+/* Yeni kayıt formundaki alanlar. Eski kayıtlardaki adlar (Marka, Tip, Uaux) karşılık gelen alana taşınır. */
+const ALANLAR={role:["Röle markası","Modeli","Seri no","Üretim tarihi","Çalışma gerilimi"],redresor:["Redresör markası","Modeli","Seri no","Üretim tarihi","Çalıştırma gerilimi"],hucre:["Marka","Model","Üretim yılı","Anma akımı","Akım trafosu primer","Akım trafosu sekonder","Akım trafosu cinsi"],kesici:["Tipi","Seri no","İmal yılı","Ir","Kapama gerilimi","Açma gerilimi","Motor gerilimi"]};
+const GERSEC=["24 VDC","110 VDC","220 VAC"],roleMi=t=>t==="role"||t==="dem",secmeli=(t,i)=>t==="kesici"?i>2:t==="hucre"?i!==2:roleMi(t)&&(i<2||i===4);
+/* Seçmeli listeler: SCADA Excel'indeki marka ve modeller, çok kullanılandan aza */
+const ROLELER={Schneider:["P3U30","P127","P111","VAMP57","P1","P3U20"],Thytronic:["NA11","NA011","NA21","NVA100","NVA80"],PNC:["PAC-E100","PAC-100S"],Siemens:["7SR10"],ABB:["REX615","RER615","REF615","REC615"],"Microelettrica Scientifica":["MC30-R"],Fanox:["SIL-A"],"Noja Power":[]};
+const HMARKA=["Ulusoy","Astor","Armtek","Elimsan","Elko","Aysan","Europower","Schneider","Voltberg","Ematek","Ekos","Merlin Gerin","Aykon","Selen","Demitaş","Gauss"];
+const HMODEL=["Kesicili giriş-çıkış hücresi","Yük ayırıcılı giriş-çıkış hücresi","Gerilim trafosu hücresi","Ayırıcılı kablo bağlama hücresi","Kesicili kablo bağlama hücresi","Otoprodüktör hücresi","Kuplaj hücresi"];
+const AKIM=["400 A","630 A","800 A","1250 A","1600 A","2000 A","2500 A"],ATCINS=["Toroidal","Bara tipi","Mesnet tipi"];
+const PRIMER=[["Primer",["2000","1600","1200","1000","800","600","500","400","300","250","200","150","100","75","50","40","30","25","20","15","10"]],["Çift primer",["300-600","200-400","150-300","100-200","75-150","50-100","20-40"]]],SEKONDER=["5","1"],CTORAN="Akım trafosu oranı";
+const markaDuzelt=v=>!v?v:/schne|micom|sepam|vamp|merlin/i.test(v)?"Schneider":Object.keys(ROLELER).find(m=>slug(v).startsWith(slug(m)))||v;
+// Tam tip kodu (P3U30-6ABA1BCAA) listedeki en uzun modelle eşleşir
+const modelMarka=v=>{const q=slug(v);let e="",m="";if(q)for(const[k,l]of Object.entries(ROLELER))for(const x of l)if(q.startsWith(slug(x))&&x.length>e.length&&(x!=="P1"||!/^p1\d/.test(q))){e=x;m=k}return m};
+const secGrup=(t,i,marka)=>t==="hucre"?[[["",HMARKA]],[["",HMODEL]],null,[["",AKIM]],PRIMER,[["",SEKONDER]],[["",ATCINS]]][i]:t==="kesici"&&i===3?[["",AKIM]]:!roleMi(t)||i===4?[["",GERSEC]]:i===0?[["",Object.keys(ROLELER)]]:ROLELER[marka]?.length?[["",ROLELER[marka]]]:Object.entries(ROLELER).filter(x=>x[1].length);
+const secOpt=(g,v,dg)=>{const o=x=>`<option${x===v&&!dg?" selected":""}>${h(x)}</option>`;return`<option value="">Seçin</option><option value="*"${dg?" selected":""}>Elle gir</option>`+(v&&!dg&&!g.some(x=>x[1].includes(v))?o(v):"")+g.map(([b,l])=>b?`<optgroup label="${h(b)}">${l.map(o).join("")}</optgroup>`:l.map(o).join("")).join("")};
+// Marka ile model birbirine uysun: marka değişince uymayan model silinir, model seçilince marka dolar
+function markaModel(al,ver,i){if(i===0){const mm=modelMarka(al(1));if(mm&&ROLELER[al(0)]&&mm!==al(0))ver(1,"")}else if(i===1&&!al(0)){const m=modelMarka(al(1));if(m)ver(0,m)}}
+const ISLEM={montaj:"Montaj",demontaj:"Demontaj"},TURAD={role:"Röle",redresor:"Redresör",hucre:"Hücre",kesici:"Kesici"},TUR={role:"Röle",redresor:"Redresör"},LIM=1000;
+const $=i=>document.getElementById(i),h=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const kucuk=s=>String(s??"").toLocaleLowerCase("tr").trim();
+const slug=s=>kucuk(s).replace(/[çğıöşü]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u"})[c]).replace(/[^a-z0-9]/g,"");
+const fz=new Intl.DateTimeFormat("tr-TR",{timeZone:"Europe/Istanbul",day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+const zaman=t=>Number.isFinite(t)?fz.format(new Date(t)):"";
+const yer={};for(const[il,l]of ILLER)for(const c of l)yer[slug(il)+"-"+slug(c)]=[il,c];
+for(const[il]of ILLER)yer["depo-"+slug(il)]=[il+" deposu",il+" deposu"];yer["depo-genel"]=["İli yazılmamış depo","İli yazılmamış depo"];
+const depoAd=k=>yer["depo-"+k.split("-")[0]][0];
+const yerAd=v=>v[0]===v[1]?v[0]:v[0]+", "+v[1];
+const simge={role:'<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M42 4v20M42 60v20M12 24h60v36H12zM12 60 32 24"/></svg>',redresor:'<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><path d="M42 4v10M42 70v10M14 14h56v56H14zM14 70 70 14M22 30q5-9 10 0t10 0M46 54h16M46 61h16"/></svg>'};
+let sb=null,oturum=null,kanal=null,ad="",sonNo=0,listeNo=0;
+let hFoto=[],hTab="role",yeniAc=false,hNo=0,hId=null,hYk="",hS=null,hAdi="",hKayit=null,hTas={},hEk={},kuyruk=Promise.resolve(),fKanal=null,fListe=null,fSec=[],fNo=0,sekme="montaj",kabinSec=null,kabinler={},kabinSay=null,son=null,sayim=null,sablon=Object.fromEntries(Object.entries(ALANLAR).map(([t,l])=>[t,l.map(ad=>({ad,birim:""}))])),liste=null,key="",V=null,taslak={},foto=null,isNo=0,ara="",urller={};
+const rol=()=>key.split("-")[2];
+// Tarihler Türkiye saatine göre. Elle girilen demontaj tarihi 00:00 olarak saklanır ve saatsiz gösterilir.
+const gunF=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Istanbul",year:"numeric",month:"2-digit",day:"2-digit"}),gun=t=>gunF.format(new Date(t));
+const gunTs=g=>Date.parse(g+"T00:00:00+03:00"),dTarih=t=>{const z=zaman(t);return z.endsWith("00:00")?z.replace(/[ ,]*00:00$/,""):z};
+const tarihHata=(g,n="Demontaj")=>!g?n+" tarihini girin.":!Number.isFinite(gunTs(g))||g<"2000-01-01"?n+" tarihi geçerli değil.":g>gun(Date.now())?n+" tarihi bugünden ileri olamaz.":null;
+// Montaj tarihi kaydın değerleri içinde GG.AA.YYYY olarak durur
+const MT="Montaj tarihi",ters=(g,a,b)=>g.split(a).reverse().join(b),mtOku=r=>{const v=r&&alanDeger(r,MT)||"";return/^\d{2}\.\d{2}\.\d{4}$/.test(v)?ters(v,".","-"):""},mtYaz=(l,g)=>[...l.filter(y=>y.ad!==MT),...(g?[{ad:MT,deger:ters(g,"-","."),birim:""}]:[])];
+const ESKI2="Kaydedildi ama demontaj tarihi olarak şu an yazıldı. Yönetici guncelleme_2.sql metnini Supabase SQL Editor içinde çalıştırmalı.";
+ALANLAR.dem=ALANLAR.role;
+const ESKIAD={rolemarkasi:["marka"],redresormarkasi:["marka"],modeli:["tip","model"],calismagerilimi:["uaux"],calistirmagerilimi:["uaux"]};
+const ayniAlan=(eski,yeni)=>slug(eski)===slug(yeni)||(ESKIAD[slug(yeni)]||[]).includes(slug(eski));
+const alanDeger=(r,a)=>D(r).find(x=>ayniAlan(x.ad,a))?.deger;
+const kayitYol=r=>r.kabin_id&&r.hucre&&!depoda(r)&&r.islem!=="demontaj"&&!r.key.endsWith("-redresor")?r.key.split("-").slice(0,2).join("-")+"-kabin-"+r.kabin_id+"-"+slug(r.hucre)+(/-(hucre|kesici)$/.exec(r.key)?.[0]||""):r.key+(depoda(r)?"":(r.kabin_id?"-"+r.kabin_id:"")+"-"+drm(r));
+const cihazAdi=r=>r.cihaz||[alanDeger(r,ALANLAR[r.key.split("-")[2]][0]),alanDeger(r,"Modeli")].filter(Boolean).join(" ");
+const depoda=r=>String(r.key).startsWith("depo-"),drm=r=>depoda(r)?"depo":r.islem==="demontaj"?"demontaj":"montaj",DURUM={depo:"Depoda",montaj:"Montajlı",demontaj:"Demontaj edildi"};
+const eskiVt=e=>/42501|row-level security/.test(JSON.stringify(e||""))?"Bu ilde değişiklik yapma yetkiniz yok.":/PGRST204|42703|islem|demontaj_zaman|foto_metin|kabin_foto|42P01|PGRST205|23514/.test(JSON.stringify(e||""))?"Veritabanı güncellemesi eksik. Yönetici, verilen son güncelleme metnini Supabase SQL Editor içinde çalıştırmalı.":null;
+async function fotoTemizle(f){ // aynı fotoğrafı kullanan başka kayıt varsa dosya kalır
+  if(!f)return;const{count,error}=await sb.from("kayitlar").select("id",{count:"exact",head:true}).eq("foto",f);if(!error&&count===0)sb.storage.from("fotograflar").remove([f]);
+}
+const bosSat=()=>({ad:"",deger:"",birim:""});
+const yeniTaslak=(t,k)=>({kabin:k?.kabin||"",kid:k?.kid||null,hucre:k?.hucre||"",islem:sekme,dt:"",fm:"",cihaz:"",not:"",id:null,rows:sablon[t]?.length?sablon[t].map(a=>({ad:a.ad,birim:a.birim||"",deger:"",sabit:true})):[bosSat(),bosSat(),bosSat()]});
+const temiz=d=>!d.id&&!d.cihaz&&!d.not&&!d.fm&&!d.dt&&d.rows.every(r=>!r.deger&&(r.sabit||!r.ad));
+const sayi=p=>sayim?sayim.reduce((t,x)=>t+(x.key===p||x.key.startsWith(p+"-")?x.adet:0),0):null;
+const sayiY=n=>n===null?"":n?n+" kayıt":"Kayıt yok";
+
+function durum(t,on){$("durum").textContent=t;$("durum").className=on?"on":""}
+function uyari(t){$("uyari").hidden=!t;$("uyari").firstElementChild.textContent=t||""}
+
+let yt=null;
+const illerim=()=>ILLER.filter(([il])=>yazar(slug(il)));
+const yazar=k=>yt===null||yt==="hepsi"||yt===(k.startsWith("depo-")?k.split("-")[1]:k.split("-")[0]);
+function yetkiCiz(){
+  const k=location.hash.slice(1),p=k.split("-"),yer1=p[0]==="depo"?p[1]:ILLER.some(x=>slug(x[0])===p[0])?p[0]:"",s=!!oturum&&(yt===""||!!yer1&&!yazar(k)),b=yt&&ILLER.find(x=>slug(x[0])===yt);
+  document.body.classList.toggle("salt",s);document.body.classList.toggle("yonsuz",yt!==null&&yt!=="hepsi");$("salt").hidden=!s;$("salt").innerHTML=!s?"":b?`Bu ili görme yetkiniz yok. <a href="#${yt}">${b[0]} sayfasına git</a>`:"Hesabınıza henüz yetki verilmemiş. Yöneticiye haber verin.";
+}
+async function yetkiGetir(){
+  const u=oturum?.user?.id,{data,error}=await sb.from("yetkiler").select("il").limit(1);if(u!==oturum?.user?.id)return;
+  yt=error?null:data?.[0]?.il||"";if(yt!==null&&yt!=="hepsi"&&(V==="ana"||V==="depo"))git();else yetkiCiz();
+}
+function git(){
+  yetkiCiz();
+  if(!oturum)return girisSayfa();
+  const p=(location.hash.slice(1)).split("-"),il=ILLER.find(x=>slug(x[0])===p[0]),yk=p[0]+"-"+p[1];
+  isNo++;foto=null;liste=null;if($("aktar").open)$("aktar").close();key="";ara="";
+  let y=`<a href="#ana">${il||yer[yk]||p[0]==="depo"?"Ana sayfa":"Röle ve redresör kayıtları"}</a>`;
+  if(il)y+=`<a href="#${p[0]}">${il[0]}</a>`;
+  if(p[0]==="depo")y+=`<a href="#depo">Depo</a>`;
+  if(yer[yk])y+=`<a href="#${yk}">${yer[yk][1]}</a>`;
+  if(fKanal){sb.removeChannel(fKanal);fKanal=null}
+  hNo++;
+  const kb=yer[yk]&&p[0]!=="depo"&&/^\d{5,20}$/.test(p[3]||"")?p[3]:null;
+  if(kb)y+=`<a href="#${yk}-kabin-${kb}" id="yKabin">Kabin</a>`;
+  if(kb&&p[2]==="kabin"){if(p[4])y+=`<a href="#${yk}-kabin-${kb}-${h(p[4])}" id="yHucre">Hücre</a>`;V=p[4]?"hucre":"kabin";kabinSayfa(yk,kb,p[4]||null);if(["hucre","kesici"].includes(p[5]))hTab=p[5]}
+  else if(yer[yk]&&p[2]==="foto"&&/^\d{5,20}$/.test(p[3]||"")&&p[0]!=="depo"){V="foto";y+=`<a href="#${yk}-foto-${p[3]}">Fotoğraflar</a>`;fotoSayfa(yk,p[3])}
+  else if(yer[yk]&&TUR[p[2]]){V="tur";key=p.slice(0,3).join("-");kabinSec=/^\d{5,20}$/.test(p[3]||"")&&p[0]!=="depo"?p[3]:null;const is=p.slice(3).find(x=>x==="montaj"||x==="demontaj"),u=kabinSec?key+"-"+kabinSec:key;y+=`<a href="#${u}">${TUR[p[2]]}</a>`;
+    if(p[0]==="depo"||is){sekme=is||"montaj";if(is)y+=`<a href="#${u}-${is}">${ISLEM[is]}</a>`;turSayfa()}else{V="secim";secimSayfa(u)}}
+  else if(yer[yk]){V="ilce";ilceSayfa(yk)}
+  else if(il){V="il";ilSayfa(il)}
+  else if(p[0]==="depo"){V="depo";depoSayfa()}
+  else{V="ana";anaSayfa()}
+  $("yol").innerHTML=y;scrollTo(0,0);if(kb)kabinGetir(yk).then(()=>{const k=bul(kb);if(k&&$("yKabin")&&location.hash.includes(kb))$("yKabin").textContent=k.ad}).catch(()=>{});
+}
+// Supabase ücretsiz plan sınırları: fotoğraf 1 GB, veritabanı 500 MB
+async function alanGetir(){
+  if(!oturum)return;const{data:d,error}=await sb.rpc("alan_durumu"),k=$("alan");if(!k)return;
+  if(error||!d||!Number.isFinite(d.adet)){k.innerHTML=`<p class="dim">${/PGRST202|42883/.test(JSON.stringify(error||""))?"Gösterge için yöneticinin Supabase'de güncelleme 7 metnini çalıştırması gerekiyor.":"Kalan alan şu an öğrenilemedi. Sayfayı yenileyin."}</p>`;return}
+  const mb=n=>(n/1e6).toLocaleString("tr",{maximumFractionDigits:n<1e7?1:0})+" MB",ort=d.adet>=5?Math.max(d.foto/d.adet,5e4):1.5e5,kalan=Math.max(0,1e9-d.foto),
+    sat=(ad,dolu,top,ek)=>{const y=Math.min(100,dolu/top*100),r=y>=90?"kritik":y>=70?"uyar":"";return`<div class="alan ${r}"><p><b>${ad}</b> <span>${mb(Math.max(0,top-dolu))} boş</span></p><div class="cubuk" role="img" aria-label="Yüzde ${Math.round(y)} dolu"><i style="width:${Math.max(y,1)}%"></i></div><p class="kucuk dim">${mb(top)} alanın ${mb(dolu)} kadarı dolu (%${y.toLocaleString("tr",{maximumFractionDigits:y<10?1:0})}).${ek}${r?` <b>${r==="kritik"?"Alan bitmek üzere.":"Alan azalıyor."}</b>`:""}</p></div>`};
+  k.innerHTML=sat("Fotoğraflar",d.foto,1e9,` ${d.adet.toLocaleString("tr")} fotoğraf var, yaklaşık ${(Math.floor(kalan/ort/100)*100).toLocaleString("tr")} tane daha sığar.`)+sat("Kayıtlar",d.veri,5e8,"");
+}
+function anaSayfa(){
+  $("sayfa").innerHTML=`<section class="hero"><div class="in"><h1>Röle ve redresör takip</h1><label for="ilceAra">İlçe, kabin, model, seri no veya üretim tarihi ara</label><input id="ilceAra" type="search" autocomplete="off" placeholder="Maçka, P127 ya da 04/22"></div></section>
+<section class="band"><div class="in"><ul class="ilce" id="bulunan"></ul><div id="cihazBulunan"></div><ul class="kabin" id="kabinBulunan"></ul><ul class="iller" id="iller"></ul></div></section>
+<section class="band ince"><div class="in"><h2>Excel'e indir</h2><p class="dim" style="margin:6px 0 16px">${illerim().length>1?"İl ve ilçe seçmezseniz tüm istasyonlar iner.":"İlçe seçmezseniz ilinizdeki tüm istasyonlar iner."} Tek kabin için o kabinin sayfasındaki düğmeyi kullanın.</p><div class="xsec"><label for="xIl">İl<select id="xIl">${illerim().length>1?'<option value="">Tüm iller</option>':""}${illerim().map(([il])=>`<option value="${slug(il)}">${il}</option>`).join("")}</select></label><label for="xIlce">İlçe<select id="xIlce" disabled><option value="">Tüm ilçeler</option></select></label></div><label class="onay" for="xDolu"><input type="checkbox" id="xDolu">Yalnız bilgi girilen kabinler</label><p style="margin:16px 0 0"><button class="main" id="xIn">Tüm istasyonları indir</button></p><p id="xMesaj" class="kucuk dim" role="status"></p>
+<h3 style="margin-top:30px">Fotoğraflı rapor: röle, hücre ve kesici</h3><p class="dim" style="margin:6px 0 14px">Yukarıda seçtiğiniz il ve ilçe geçerlidir. Her biri ayrı sayfada gelir.</p><div class="xsec"><label for="xYil">Yıl<select id="xYil"><option value="">Tüm yıllar</option>${Array.from({length:12},(_,i)=>new Date().getFullYear()-i).map((y,i)=>`<option${i?"":" selected"}>${y}</option>`).join("")}</select></label><label for="xAy1">Başlangıç ayı<select id="xAy1">${AY.map((a,i)=>`<option value="${i}">${a}</option>`).join("")}</select></label><label for="xAy2">Bitiş ayı<select id="xAy2">${AY.map((a,i)=>`<option value="${i}"${i===11?" selected":""}>${a}</option>`).join("")}</select></label><label for="xIs">Röle işlemi<select id="xIs"><option value="">Montaj ve demontaj</option><option value="montaj">Yalnız montaj</option><option value="demontaj">Yalnız demontaj</option></select></label></div><p style="margin:16px 0 0"><button class="main" id="xRol">Fotoğraflı raporu indir</button></p><p id="xRolM" class="kucuk dim" role="status"></p></div></section>
+<section class="band ince" id="alanKutu"><div class="in"><h2>Kalan alan</h2><div id="alan" class="alanlar2" role="status"><p class="dim">Hesaplanıyor.</p></div></div></section>
+<section class="band ince"><div class="in"><h2>Son kayıtlar</h2><ul class="son" id="son"></ul>
+<details class="yonet"><summary>Kabin listesi yönetimi</summary><p id="kabinDurum" class="dim" style="margin:8px 0 14px" role="status"></p><button id="kabinYukle" class="small">Kabin listesi dosyası yükle</button><input type="file" id="fKabin" accept=".json,application/json" hidden></details></div></section>`;
+  alanGetir();
+  const xAd=()=>$("xIn").textContent=$("xIlce").value?yer[$("xIlce").value][1]+" istasyonlarını indir":$("xIl").value?$("xIl").selectedOptions[0].text+" istasyonlarını indir":"Tüm istasyonları indir";
+  $("xIl").onchange=()=>{const v=$("xIl").value,l=ILLER.find(x=>slug(x[0])===v);$("xIlce").disabled=!l;$("xIlce").innerHTML='<option value="">Tüm ilçeler</option>'+(l?l[1].map(c=>`<option value="${v}-${slug(c)}">${c}</option>`).join(""):"");xAd()};$("xIlce").onchange=xAd;$("xIl").onchange();$("xYil").onchange=()=>$("xAy1").disabled=$("xAy2").disabled=!$("xYil").value;$("xAy1").onchange=()=>{if(+$("xAy2").value<+$("xAy1").value)$("xAy2").value=$("xAy1").value};$("xAy2").onchange=()=>{if(+$("xAy2").value<+$("xAy1").value)$("xAy1").value=$("xAy2").value};$("xRol").onclick=e=>xCalis(e.target,$("xRolM"),xRole);$("xIn").onclick=e=>xCalis(e.target,$("xMesaj"),xIstasyon);
+  $("kabinYukle").onclick=()=>$("fKabin").click();$("fKabin").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)kabinYukle(f)};kabinToplam();
+  $("ilceAra").oninput=()=>{const q=slug($("ilceAra").value);$("iller").hidden=!!q;
+    const b=q?Object.entries(yer).filter(([k,v])=>yazar(k)&&slug(v[1]).includes(q)||slug(v[0]).startsWith(q)):[];
+    $("bulunan").innerHTML=q?(b.map(([k,v])=>`<li><a href="#${k}">${v[1]}<small>${v[0]===v[1]?"":v[0]}</small></a></li>`).join("")):"";clearTimeout(araBekle);$("kabinBulunan").innerHTML=$("cihazBulunan").innerHTML="";if(q.length>1)araBekle=setTimeout(()=>kabinAra(q,b.length),250)};
+  anaDoldur();
+}
+let araBekle;
+// Kabin adının yanındaki kayıt sayısı; yalnız "Hücre / Açık şalt" seçimi kayıt sayılmaz
+const dolu=r=>!!r.foto||D(r).some(y=>y.ad!==YAPI);
+async function kabinKayit(q,yk){
+  const l=await xHepsi(()=>q(sb.from("kayitlar").select("id,kabin_id,foto,degerler"))).catch(()=>null);if(!l||(yk&&location.hash!=="#"+yk))return;
+  const c={};for(const r of l)if(r.kabin_id&&dolu(r))c[r.kabin_id]=(c[r.kabin_id]||0)+1;
+  document.querySelectorAll("[data-kk]").forEach(e=>{const n=c[e.dataset.kk]||0;e.hidden=!n;e.textContent=n+" kayıt var"});if(yk)kabSayac=c;
+}
+let kabSayac={};
+const ilceKayit=()=>{if(V==="ilce"&&oturum){const k=location.hash.slice(1);if(yer[k]&&!k.startsWith("depo-"))kabinKayit(q=>q.like("key",k+"-%"),k)}};
+const kabinSatir=(k,yerli)=>`<li><a class="kab" href="#${h(k.key)}-kabin-${h(k.id)}"><b>${h(k.ad)}</b> <span class="kvar" data-kk="${h(k.id)}"${!yerli&&kabSayac[k.id]?"":" hidden"}>${kabSayac[k.id]||0} kayıt var</span><small>${yerli?h(yerAd(yer[k.key]||["",""]))+". ":""}${h(k.scada||"SCADA yok")}</small></a></li>`;
+const bul=id=>{for(const l of Object.values(kabinler)){const k=l.find(x=>x.id===id);if(k)return k}};
+// Üretim tarihinden yıl+ay: 4.10.2026, 2022-04, 04/2022, 04/22
+const ayOku=s=>{s=String(s??"");let y,a,m=/(?:^|\D)(\d{4})[./-](\d{1,2})(?!\d)/.exec(s);if(m)[,y,a]=m;else{m=/(?:^|\D)\d{1,2}[./-](\d{1,2})[./-](\d{4}|\d{2})(?!\d)/.exec(s)||/(?:^|\D)(\d{1,2})[./-](\d{4}|\d{2})(?!\d)/.exec(s);if(!m)return null;[,a,y]=m;if(+y<100)y=+y+(+y>=80?1900:2000)}return+a>=1&&+a<=12?y+String(+a).padStart(2,"0"):null};
+const ayAra=s=>/^\s*\d{1,4}\s*[./-]\s*\d{1,4}\s*$/.test(s)?ayOku(s.replace(/\s/g,"")):null;
+async function kabinAra(q,ilceVar){
+  const ham=$("ilceAra").value,ta=ayAra(ham),yaz=ham.replace(/[.\-\s]+/g,"/").replace(/^\/|\/$/g,""),tok=ta&&"u"+ta;
+  const[{data,error},c]=await Promise.all([sb.from("kabinler").select("id,key,ad,scada,hucreler").ilike("ara","%"+q+"%").order("ad").limit(40),sb.from("kayitlar").select("id,key,kabin_id,kabin,hucre,cihaz,degerler,islem,zaman").or(`ara.ilike.%${q}%${tok?`,ara.ilike.%${tok}%`:""}`).order("zaman",{ascending:false}).limit(LIM)]);
+  if(V!=="ana"||slug($("ilceAra").value)!==q)return;if(!error)kabinler.arama=data;
+  // 04/22 gibi aramada yalnız üretim ayı uyan ya da aynen böyle yazılmış kayıtlar kalır
+  const cl=(c.data||[]).filter(r=>yer[r.key.split("-").slice(0,2).join("-")]&&(!ta||D(r).some(x=>(/(retim|mal) (tarih|y)/i.test(x.ad)&&ayOku(x.deger)===ta)||String(x.deger).replace(/[.\-\s]+/g,"/").split(/(?<=\d)(?=[^\d/])|(?<=[^\d/])(?=\d)/).includes(yaz))));
+  const g=new Map;for(const r of cl){const k=depoda(r)?r.key.split("-").slice(0,2).join("-"):r.kabin_id||r.key.split("-").slice(0,2).join("-")+"|"+r.kabin;if(!g.has(k))g.set(k,[]);g.get(k).push(r)}
+  const sira=r=>depoda(r)?1:r.islem==="demontaj"?2:0,gl=[...g].map(([k,l])=>[k,l.sort((a,b)=>sira(a)-sira(b)||String(a.hucre).localeCompare(String(b.hucre),"tr",{numeric:true}))]).sort((a,b)=>a[0].startsWith("depo-")-b[0].startsWith("depo-")||sira(a[1][0])-sira(b[1][0])||String(a[1][0].kabin).localeCompare(String(b[1][0].kabin),"tr",{numeric:true})),kn=gl.filter(x=>!x[0].startsWith("depo-")).length,dn=cl.filter(depoda).length;
+  $("cihazBulunan").innerHTML=c.error?`<p class="hata">${h(eskiVt(c.error)||"Kayıtlarda aranamadı.")}</p>`:cl.length?`<h2>${kn} kabinde bulundu${dn?", depoda "+dn+" kayıt":""}</h2>${cl.length>=LIM?`<p class="dim">Çok kayıt var; en yeni ${LIM} tanesi gösteriliyor. Aramayı daraltın.</p>`:""}<ul class="bulgu">${gl.map(([k,l])=>{const r0=l[0],yk=r0.key.split("-").slice(0,2).join("-"),dp=k.startsWith("depo-"),bas=dp?yer[k]?.[0]||"Depo":r0.kabin||"Kabin adı yok",yol=dp?k:r0.kabin_id?yk+"-kabin-"+r0.kabin_id:yk;
+    return`<li><a class="bas" href="#${h(yol)}"><b>${h(bas)}</b>${dp?"":`<small>${h(yerAd(yer[yk]))}</small>`}</a><ul>${l.map(r=>{const t=r.key.split("-")[2],ut=D(r).find(x=>/(retim|mal) (tarih|y)/i.test(x.ad))?.deger,sn=alanDeger(r,"Seri no");return`<li><a href="#${h(kayitYol(r))}"><span>${h(r.hucre||TURAD[t])}</span><span><b>${h(t==="hucre"&&yapi(r)==="Açık şalt"?"Akım trafosu "+acikYazi(r):cihazAdi(r)||TURAD[t])}</b>${t==="hucre"?yapi(r)==="Açık şalt"?" (açık şalt)":" (hücre)":t==="kesici"?" (kesici)":t==="redresor"?" (redresör)":""}${ut?", üretim "+h(ut):""}${sn?", seri no "+h(sn):""}${r.islem==="demontaj"?' <span class="rozet demontaj">Demontaj edildi</span>':""}</span></a></li>`}).join("")}</ul></li>`}).join("")}</ul>`:"";ilceVar+=cl.length+(c.error?1:0);
+  $("kabinBulunan").innerHTML=error?'<li class="hata">Kabinlerde aranamadı.</li>':data.map(k=>kabinSatir(k,1)).join("")||(ilceVar?"":"<li>Eşleşen ilçe, kabin veya cihaz bulunamadı.</li>");if(data?.length)kabinKayit(q=>q.in("kabin_id",data.map(k=>k.id)));
+}
+function kabinToplam(){
+  if(!$("kabinDurum")||kabinSay===null)return;const n=kabinSay.reduce((t,x)=>t+x.adet,0);
+  if(!n)$("kabinDurum").closest("details").open=true;$("kabinDurum").textContent=n?n.toLocaleString("tr")+" kabin yüklü.":"Kabin listesi henüz yüklenmedi. Size verilen kabin_listesi.json dosyasını seçin; bir kişinin yüklemesi yeterli.";
+}
+async function kabinSayGetir(){
+  const{data}=await sb.from("kabin_sayim").select();if(!data)return;kabinSay=data;kabinToplam();document.querySelectorAll("[data-kab]").forEach(e=>e.textContent=kabSay(e.dataset.kab));
+}
+const kabSay=k=>{const n=kabinSay?.find(x=>x.key===k)?.adet;return n?n+" kabin, ":""};
+async function kabinYukle(f){
+  const m=(t,x)=>{if($("kabinDurum")){$("kabinDurum").textContent=t;$("kabinDurum").className=x?"hata":"dim"}},b=$("kabinYukle");let j;
+  try{j=JSON.parse(await f.text())}catch{}
+  const l=j?.tur==="kabin-listesi"&&Array.isArray(j.kabinler)?j.kabinler:null;
+  if(!l?.length||l.some(k=>!/^\d{5,20}$/.test(k.id)||!yer[k.key]||!k.ad||!Array.isArray(k.hucreler)))return m("Bu dosya geçerli bir kabin listesi değil. kabin_listesi.json dosyasını seçin.",1);
+  b.disabled=true;const surum=new Date().toISOString();
+  try{
+    for(let i=0;i<l.length;i+=400){m(`Yükleniyor: ${i} / ${l.length}`);const{error}=await sb.from("kabinler").upsert(l.slice(i,i+400).map(k=>({id:k.id,key:k.key,ad:k.ad,ara:slug(k.ad),scada:k.scada||"",hucreler:k.hucreler,surum})));if(error)throw error}
+    const{error}=await sb.from("kabinler").delete().neq("surum",surum);if(error)throw error;
+    kabinler={};m("");await kabinSayGetir();
+  }catch{m("Liste tamamlanamadı. Bağlantınızı kontrol edip aynı dosyayı yeniden yükleyin.",1)}
+  b.disabled=false;
+}
+async function kabinGetir(k){
+  if(kabinler[k])return kabinler[k];
+  const{data,error}=await sb.from("kabinler").select("id,key,ad,scada,hucreler").eq("key",k).limit(1000);if(error)throw error;
+  data.sort((a,b)=>a.ad.localeCompare(b.ad,"tr",{numeric:true}));
+  const say={};for(const x of data)say[x.ad]=(say[x.ad]||0)+1;for(const x of data)x.etiket=say[x.ad]>1?`${x.ad} (${x.id.slice(-5)})`:x.ad;
+  if(data.length)kabinler[k]=data;return data;
+}
+function anaDoldur(){
+  const kart=(u,a,n,alt,c="")=>`<li class="${c}"><a href="#${u}"><b>${a}</b><span class="n num">${n===null?"":n}</span><span class="alt2">${alt}</span></a></li>`;
+  $("iller").innerHTML=illerim().map(([il,l])=>kart(slug(il),il,sayi(slug(il)),"kayıt, "+l.length+" ilçe")).join("")+kart("depo","Depo",sayi("depo"),"illere göre depodaki cihaz","depo");
+  $("son").innerHTML=son===null?`<li class="bos dim">Kayıtlar yükleniyor.</li>`:son.slice(0,8).map(r=>{const v=yer[r.key?.split("-").slice(0,2).join("-")],t=TURAD[r.key?.split("-")[2]];return v&&t?`<li><a href="#${h(kayitYol(r))}"><span class="t num dim">${zaman(r.zaman)}</span><b>${yerAd(v)}${r.kabin?", "+h(r.kabin):""}${r.cihaz?", "+h(r.cihaz):""}</b><span>${t}${depoda(r)||/-(hucre|kesici)$/.test(r.key)?"":", "+ISLEM[drm(r)].toLocaleLowerCase("tr")}</span></a></li>`:""}).join("")||`<li class="bos">Henüz kayıt yok. Bir il ve ilçe seçip ilk kaydı girin; burada herkes görecek.</li>`;
+}
+function ilSayfa([il,l]){
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><div class="head"><div><h1>${il}</h1><p class="dim">${l.length} ilçe</p></div></div><ul class="iller" style="margin-bottom:26px"><li class="depo"><a href="#depo-${slug(il)}"><b>${il} deposu</b><span class="n num" data-sayi="depo-${slug(il)}">${sayi("depo-"+slug(il))??""}</span><span class="alt2">demontaj edilen, depodaki cihaz</span></a></li></ul><ul class="ilce">${l.map(c=>{const k=slug(il)+"-"+slug(c);return`<li><a href="#${k}">${c}<small class="num"><span data-kab="${k}">${kabSay(k)}</span><span data-say="${k}">${sayiY(sayi(k))}</span></small></a></li>`}).join("")}</ul></div></section>`;
+}
+function depoSayfa(){
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><div class="head"><div><h1>Depo</h1><p class="dim">Demontaj edilip depoya konan cihazlar, illere göre</p></div></div><ul class="iller">${[...illerim().map(([il])=>slug(il)),...(sayi("depo-genel")?["genel"]:[])].map(k=>`<li class="depo"><a href="#depo-${k}"><b>${yer["depo-"+k][0]}</b><span class="n num">${sayi("depo-"+k)??""}</span><span class="alt2">depodaki cihaz</span></a></li>`).join("")}</ul></div></section>`;
+}
+function ilceSayfa(k){
+  kabSayac={};
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><div class="head"><div><h1>${yer[k][1]}</h1>${yer[k][0]===yer[k][1]?"":`<p class="dim">${yer[k][0]}</p>`}</div></div><div class="tur">${Object.entries(TUR).map(([t,a])=>`<a href="#${k}-${t}">${simge[t]}<span><b>${a}</b><span class="num" data-say="${k}-${t}">${sayiY(sayi(k+"-"+t))}</span></span></a>`).join("")}</div></div></section>${k.startsWith("depo-")?"":`<section class="band zone"><div class="in"><div class="head" style="margin-bottom:14px"><div><h2>Kabinler</h2><p class="dim" id="kSay"></p></div><label for="kAra">Kabin veya hücre ara<input id="kAra" type="search" autocomplete="off"></label></div><label for="kScada" class="onay"><input type="checkbox" id="kScada">Yalnız SCADA'lı kabinler</label><ul class="kabin" id="kListe"><li class="dim">Kabinler yükleniyor.</li></ul></div></section>`}`;
+  if(k.startsWith("depo-"))return;
+  const sc=$("sayfa").children;sc[0].querySelector(".tur").remove();sc[0].style.paddingBottom="0";sc[1].firstElementChild.insertAdjacentHTML("beforeend",`<p class="kucuk" style="margin-top:28px">İlçedeki kayıtları liste olarak görmek veya Excel'e indirmek için: <a href="#${k}-role">Röle listesi</a>, <a href="#${k}-redresor">Redresör listesi</a></p>`);
+  const ciz=l=>{const q=slug($("kAra").value),s=$("kScada").checked,g=l.filter(x=>(!s||x.scada)&&(!q||slug(x.ad+" "+x.hucreler.map(a=>a.join("")).join(" ")).includes(q)));
+    $("kSay").textContent=`${l.length} kabinden ${g.length} tanesi gösteriliyor`;$("kListe").innerHTML=g.map(x=>kabinSatir(x)).join("")||`<li>${l.length?"Bu seçimle eşleşen kabin yok.":"Bu ilçe için kabin listesi yüklenmemiş."}</li>`};
+  kabinGetir(k).then(l=>{if(V!=="ilce"||!$("kListe")||location.hash!=="#"+k)return;ciz(l);ilceKayit();$("kAra").oninput=$("kScada").onchange=()=>ciz(l)}).catch(()=>{if($("kListe"))$("kListe").innerHTML='<li class="hata">Kabinler açılamadı. Bağlantınızı kontrol edin.</li>'});
+}
+const isSimge={montaj:'<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="M42 8v40M26 34l16 16 16-16M12 56v18h60V56"/></svg>',demontaj:'<svg viewBox="0 0 84 84" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><path d="M42 50V10M26 26l16-16 16 16M12 56v18h60V56"/></svg>'};
+function secimSayfa(u){
+  const p=key.split("-"),v=yer[p[0]+"-"+p[1]],ks=kabinSec;
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><div class="head"><div><h1>${v[1]} ${TUR[p[2]].toLocaleLowerCase("tr")}</h1><p class="dim" id="sYer">${v[0]}</p></div></div><h2 style="margin-bottom:16px">Ne yapıyorsunuz?</h2><div class="tur">${Object.entries(ISLEM).map(([k,a])=>`<a href="#${u}-${k}">${isSimge[k]}<span><b>${a}</b><span class="num" id="s_${k}"></span></span></a>`).join("")}</div>${ks?`<p style="margin-top:20px"><a class="btn" href="#${p[0]}-${p[1]}-foto-${ks}">Kabin ve hücre fotoğrafları</a></p>`:""}</div></section>`;
+  if(ks)kabinGetir(p[0]+"-"+p[1]).then(()=>{if(V==="secim"&&kabinSec===ks&&bul(ks))$("sYer").textContent=v[0]+", "+bul(ks).ad}).catch(()=>{});
+  secimSay();
+}
+async function secimSay(){
+  if(V!=="secim"||!oturum)return;const k=key,ks=kabinSec,say=async d=>{let q=sb.from("kayitlar").select("id",{count:"exact",head:true}).eq("key",k);if(ks)q=q.eq("kabin_id",ks);if(d)q=q.eq("islem","demontaj");const{count,error}=await q;return error?null:count};
+  const[t,d]=await Promise.all([say(),say(1)]);if(V!=="secim"||k!==key||ks!==kabinSec||t===null||d===null)return;
+  $("s_montaj").textContent=sayiY(t-d);$("s_demontaj").textContent=sayiY(d);
+}
+/* Kabin sayfası: redresör + hücre adları. Hücre sayfası: röle ve hücre bilgileri yan yana. */
+const PANEL={dem:"Demontaj edilen röle",role:"Montaj edilen röle",hucre:"Hücre bilgileri",kesici:"Kesici bilgileri"};
+const hucreAdlari=()=>{const k=bul(hId);return[...new Set([...(k?.hucreler||[]).map(hAd),...(hKayit||[]).map(r=>r.hucre),...(hEk[hId]||[])].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"tr",{numeric:true}))};
+const hSokulen=()=>(hKayit||[]).filter(r=>r.key===hYk+"-role"&&r.hucre===hAdi&&r.islem==="demontaj").sort((a,b)=>(b.demontaj_zaman||0)-(a.demontaj_zaman||0));
+const hAktif=t=>t==="dem"?undefined:(hKayit||[]).find(r=>r.key===hYk+"-"+t&&r.hucre===hAdi&&r.islem!=="demontaj");
+function kabinSayfa(yk,id,hs){
+  if(hs!==hS||id!==hId)hTab="role";hId=id;hYk=yk;hS=hs;hKayit=null;hFoto=[];const no=hNo;
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><p class="dim" id="kDurum">Kabin açılıyor.</p></div></section>`;
+  kabinGetir(yk).then(async()=>{if(no!==hNo)return;const k=bul(id);if(!k){$("kDurum").textContent="Kabin bulunamadı. Kabin listesi yüklenmemiş olabilir.";return}
+    await hGetir();if(no!==hNo)return;
+    if(!hs)return kabinIskelet(k);
+    hAdi=hucreAdlari().find(a=>slug(a)===hs)||"";if(!hAdi){$("kDurum").textContent="Hücre bulunamadı. Kabin sayfasına dönüp hücreyi yeniden seçin.";return}
+    $("yHucre").textContent=hAdi;hucreIskelet(k);
+  }).catch(()=>{if(no===hNo&&$("kDurum"))$("kDurum").textContent="Kabin açılamadı. Bağlantınızı kontrol edip sayfayı yenileyin."});
+}
+async function hGetir(){
+  if((V!=="kabin"&&V!=="hucre")||!oturum)return;const no=hNo;
+  const{data,error}=await sb.from("kayitlar").select().eq("kabin_id",hId).order("zaman",{ascending:false}).limit(LIM);if(no!==hNo)return;if(error){if(!hKayit)throw error;return}
+  if(V==="hucre"){const{data:f}=await sb.from("kabin_foto").select().eq("kabin_id",hId).eq("hucre",hAdi).order("zaman").limit(200);if(no!==hNo)return;if(f)hFoto=f}
+  hKayit=data.map(cevir);if(V==="kabin"){if($("hListe"))kabinCiz2()}else if($("hKaydet"))await hDoldur();
+}
+// İstasyonun tek genel fotoğrafı: kabin_foto içinde hücresi boş, açıklaması sabit satır
+const GF="İstasyon genel fotoğrafı";let gFoto=null;
+function gfCiz(){
+  if(!$("gfKutu"))return;const u=gFoto&&urller[gFoto.foto]?.u;
+  $("gfKutu").innerHTML=u?`<span class="fx"><a href="${h(u)}" target="_blank" rel="noopener"><img src="${h(u)}" alt="${GF}"></a>${fX("gfsil",gFoto.id)}</span>`:gFoto?'<p class="dim">Fotoğraf açılamadı. Sayfayı yenileyin.</p>':'<p class="dim">Henüz eklenmedi. İstasyonun genel görünüşünü çekin.</p>';
+  $("gfCek").textContent=gFoto?"Yeniden çek":"Fotoğraf çek";$("gfYuk").textContent=gFoto?"Başka fotoğraf yükle":"Fotoğraf yükle";
+}
+async function gfGetir(){
+  const no=hNo,{data,error}=await sb.from("kabin_foto").select().eq("kabin_id",hId).eq("hucre","").eq("aciklama",GF).order("zaman",{ascending:false}).limit(1);
+  if(no!==hNo||V!=="kabin"||error)return;gFoto=data[0]||null;if(gFoto)await imzala([gFoto]);if(no===hNo)gfCiz();
+}
+async function gfKaydet(f){
+  if(!f)return;const no=hNo,kid=hId,yk=hYk,m=(t,x)=>{if(no===hNo&&$("gfMesaj")){$("gfMesaj").textContent=t;$("gfMesaj").className="kucuk"+(x?" hata":" dim")}},kilit=v=>{if(no===hNo&&$("gfCek"))$("gfCek").disabled=$("gfYuk").disabled=v};
+  if(!/^image\//.test(f.type)&&f.type)return m("Yalnız fotoğraf seçin.",1);
+  kilit(true);m("Yükleniyor.");let yol;
+  try{
+    const b=await kucult(f);yol=`kabin/${kid}/${crypto.randomUUID()}.${({"image/png":"png","image/webp":"webp"})[b.type]||"jpg"}`;
+    const{error}=await sb.storage.from("fotograflar").upload(yol,b,{contentType:b.type||"image/jpeg"});if(error)throw error;
+    const{data:eski}=await sb.from("kabin_foto").select("id,foto").eq("kabin_id",kid).eq("hucre","").eq("aciklama",GF);
+    const{error:e2}=await sb.from("kabin_foto").insert({key:yk,kabin_id:kid,hucre:"",aciklama:GF,foto:yol,kisi_ad:ad});if(e2){sb.storage.from("fotograflar").remove([yol]);throw e2}
+    if(eski?.length){const{error:e3}=await sb.from("kabin_foto").delete().in("id",eski.map(x=>x.id));if(!e3)sb.storage.from("fotograflar").remove(eski.map(x=>x.foto))}
+    m("Fotoğraf kaydedildi.");if(no===hNo)await gfGetir();
+  }catch(e){m(eskiVt(e)||"Fotoğraf yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",1)}finally{kilit(false)}
+}
+async function gfSil(b){
+  const x=gFoto;if(!x||!eminMi(b))return;b.disabled=true;const{error}=await sb.from("kabin_foto").delete().eq("id",x.id);
+  if(error){b.disabled=false;delete b.dataset.emin;b.textContent="×";$("gfMesaj").textContent=eskiVt(error)||"Fotoğraf silinemedi. Yeniden deneyin.";$("gfMesaj").className="kucuk hata";return}
+  sb.storage.from("fotograflar").remove([x.foto]);if(gFoto===x){gFoto=null;gfCiz();if($("gfMesaj"))$("gfMesaj").textContent="Fotoğraf silindi."}
+}
+function kabinIskelet(k){
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><div class="head"><div><h1>${h(k.ad)}</h1><p class="dim">${h(yerAd(yer[hYk]))}. ${h(k.scada||"SCADA yok")}</p><p id="xkMesaj" class="kucuk dim" role="status"></p></div><button id="xKab">Excel indir</button></div>
+<div class="gfoto"><h2>İstasyon genel fotoğrafı</h2><div id="gfKutu"></div><div class="gfb"><button type="button" class="main" id="gfCek">Fotoğraf çek</button><button type="button" id="gfYuk">Fotoğraf yükle</button></div><input type="file" id="gfC" accept="image/*" capture="environment" hidden><input type="file" id="gfY" accept="image/*" hidden><p id="gfMesaj" class="kucuk dim" role="status"></p></div>
+<div class="bar"><h2>Redresör</h2><button class="main" id="redEkle">Redresör ekle</button></div><ul class="son" id="redListe" style="margin-bottom:36px"></ul>
+<h2>Hücreler</h2><p class="dim" style="margin:6px 0 14px">Röle, hücre veya kesici bilgisi girmek için hücreye dokunun.</p><ul class="hucreler" id="hListe"></ul>
+<form id="hEkle" class="hekle" autocomplete="off"><label for="hYeni">Listede olmayan hücre<input id="hYeni" maxlength="120" placeholder="Örneğin H07 YEDEK FİDER"></label><button>Hücreyi aç</button></form><p style="margin-top:28px"><a href="#${hYk}-foto-${hId}">Bu kabinin fotoğrafları</a></p></div></section>`;
+  gFoto=null;gfCiz();gfGetir();$("gfCek").onclick=()=>$("gfC").click();$("gfYuk").onclick=()=>$("gfY").click();for(const i of["gfC","gfY"])$(i).onchange=e=>{const f=e.target.files[0];e.target.value="";gfKaydet(f)};$("gfKutu").onclick=e=>{const b=e.target.closest("[data-gfsil]");if(b)gfSil(b)};
+  $("xKab").onclick=e=>xCalis(e.target,$("xkMesaj"),xKabin);
+  $("redEkle").onclick=()=>{yeniAc=true;location.hash=hYk+"-redresor-"+hId+"-montaj"};
+  $("hEkle").onsubmit=e=>{e.preventDefault();const a=$("hYeni").value.trim().replace(/\s+/g," ");if(!slug(a))return;const v=hucreAdlari().find(x=>slug(x)===slug(a));if(!v)(hEk[hId]??=[]).push(a);location.hash=hYk+"-kabin-"+hId+"-"+slug(a)};
+  kabinCiz2();
+}
+function kabinCiz2(){
+  const red=hKayit.filter(r=>r.key===hYk+"-redresor"),tk=red.filter(r=>r.islem!=="demontaj"),u=hYk+"-redresor-"+hId;
+  $("redListe").innerHTML=(tk.map(r=>`<li><a href="#${u}-montaj"><span class="t dim num">${zaman(r.zaman)}</span><b>${h(cihazAdi(r)||"Redresör")}</b><span>${h(alanDeger(r,"Seri no")||"")}</span></a></li>`).join("")||'<li class="bos dim">Bu kabinde redresör kaydı yok.</li>')+(red.length>tk.length?`<li><a href="#${u}-demontaj"><span class="t"></span><span>Sökülen redresörler</span><span class="num">${red.length-tk.length}</span></a></li>`:"");
+  $("hListe").innerHTML=hucreAdlari().map(a=>{const ro=hKayit.find(r=>r.hucre===a&&r.key===hYk+"-role"&&r.islem!=="demontaj"),hc=hKayit.find(r=>r.hucre===a&&r.key===hYk+"-hucre"),ks=hKayit.find(r=>r.hucre===a&&r.key===hYk+"-kesici"),n=hKayit.filter(r=>r.hucre===a&&dolu(r)).length;
+    return`<li><a href="#${hYk}-kabin-${hId}-${slug(a)}"><b>${h(a)}</b>${n?`<span class="kvar">${n} kayıt var</span>`:""}<small>Röle: ${ro?h(cihazAdi(ro)||"kayıtlı"):"girilmedi"}</small>${yapi(hc)==="Açık şalt"?`<small>Açık şalt</small><small>Akım trafosu: ${h(acikYazi(hc)||"girilmedi")}</small>`:`<small>Hücre: ${hc&&D(hc).some(y=>y.ad!==YAPI)||hc?.foto?h(cihazAdi(hc)||"kayıtlı"):"girilmedi"}</small>`}<small>Kesici: ${ks?h(cihazAdi(ks)||"kayıtlı"):"girilmedi"}</small></a></li>`}).join("")||'<li class="dim">Bu kabinin hücre listesi yok. Aşağıdan hücre adını yazarak açın.</li>';
+}
+const YAPI="Hücre yapısı",YAPILAR=["Hücre","Açık şalt"],yapi=r=>r?alanDeger(r,YAPI)||"":"",acikSalt=()=>yapi(hAktif("hucre"))==="Açık şalt";
+const acikYazi=r=>{const g=i=>alanDeger(r,ALANLAR.hucre[i])||"",a=[[g(4),g(5)].filter(Boolean).join("/"),g(6)].filter(Boolean).join(" ");return a||(r.foto?"kayıtlı":"")};
+async function yapiKaydet(v){
+  const no=hNo,s=$("hYapi"),m=(t,x)=>{if(no===hNo){$("hYapiM").textContent=t;$("hYapiM").className="kucuk"+(x?" hata":" dim")}},x=hAktif("hucre");
+  if($("hKaydet").disabled||(!x&&!v)){s.value=yapi(x);return}
+  const dg=[...(x?D(x).filter(y=>y.ad!==YAPI):[]),...(v?[{ad:YAPI,deger:v,birim:""}]:[])];s.disabled=$("hKaydet").disabled=true;m("Kaydediliyor.");
+  let c;try{c=await(x?sb.from("kayitlar").update({degerler:dg}).eq("id",x.id):sb.from("kayitlar").insert({id:crypto.randomUUID(),key:hYk+"-hucre",kabin_id:hId,kabin:bul(hId)?.ad||"",hucre:hAdi,degerler:dg,kisi_ad:ad})).select().maybeSingle()}catch(error){c={error}}
+  if(no!==hNo)return;s.disabled=$("hKaydet").disabled=false;
+  if(c.error||!c.data){s.value=yapi(x);m(eskiVt(c.error)||"Kaydedilemedi. Bağlantınızı kontrol edip yeniden seçin.",1);return}
+  hKayit=[cevir(c.data),...hKayit.filter(y=>y.id!==c.data.id)];m("Kaydedildi: "+(v||"seçim kaldırıldı")+".");hDoldur();
+}
+const hBos=t=>({rec:null,deger:ALANLAR[t].map(()=>""),suphe:[],dosya:[],fm:"",kirli:false,dt:"",yok:false,depo:true,ac:false});
+const hP=()=>hTas[hId+"|"+hS]??={dem:hBos("dem"),role:hBos("role"),hucre:hBos("hucre"),kesici:hBos("kesici")};
+function hPanel(t){return`<fieldset class="panel" id="hp_${t}" data-t="${t}">${t==="hucre"||t==="kesici"?`<h3>${PANEL[t]}</h3>`:`<h3 id="hb_${t}"></h3>`}<p id="hk_${t}" class="dim" hidden></p>${t==="dem"?'<label class="onay" for="hYok"><input type="checkbox" id="hYok">Bu hücreden sökülen röle yok</label>':""}<div class="pic" id="hi_${t}">
+<p>Etiketin fotoğrafını ekleyin, satırlar kendiliğinden dolsun. İstediğiniz kadar fotoğraf ekleyebilirsiniz.</p><div class="foto"><button type="button" class="main cek" data-is="cek">Fotoğraf çek</button><button type="button" class="main" data-is="yuk">Fotoğraf yükle</button></div><input type="file" id="hc_${t}" accept="image/*" capture="environment" hidden><input type="file" id="hy_${t}" accept="image/*" multiple hidden>
+<div class="fon" id="ho_${t}"></div><p id="hd_${t}" class="hdur" role="status"></p><div class="alanlar">${ALANLAR[t].map((ad,i)=>secmeli(t,i)?`<label for="hs_${t}_${i}">${ad}<select id="hs_${t}_${i}"></select><input id="hv_${t}_${i}" maxlength="200" aria-label="${ad}, elle" placeholder="Elle yazın" hidden></label>`:`<label for="hv_${t}_${i}">${ad}<input id="hv_${t}_${i}" maxlength="200"${/tarih/i.test(ad)?' placeholder="04/22"':""}></label>`).join("")}</div>
+${t==="dem"?`<label for="hTar">Demontaj tarihi<span class="tarih"><input type="date" id="hTar"><button type="button" class="small" id="hBugun">Bugün</button></span></label><label class="onay" for="hDepo"><input type="checkbox" id="hDepo">Sökülen röleyi ${depoAd(hYk).replace(/su$/,"suna")} da ekle</label>`:t==="role"?'<label for="hMTar">Montaj tarihi<span class="tarih"><input type="date" id="hMTar"><button type="button" class="small" id="hMBugun">Bugün</button></span></label>':""}
+<details id="hx_${t}" hidden><summary>Fotoğraftaki tüm yazılar</summary><textarea id="hm_${t}" rows="6" maxlength="10000" aria-label="Fotoğraftaki tüm yazılar"></textarea></details><p class="dim kucuk" id="hz_${t}"></p>${t==="role"?'<button type="button" id="hDem" hidden>Röle değişecek: bunu demontaj et</button>':""}</div></fieldset>`}
+// Sıra: önce sökülen röle, sonra takılan. Takılı röle kayıtlıysa doğrudan o görünür.
+function hTabCiz(){
+  const acik=acikSalt();$("hp_hucre").classList.toggle("at",acik);$("hp_hucre").querySelector("h3").textContent=acik?"Akım trafosu bilgileri":PANEL.hucre;const tad=k=>acik&&k==="hucre"?"Akım trafosu":TURAD[k];if(!$("hYapi").disabled)$("hYapi").value=yapi(hAktif("hucre"));$("hYapiN").hidden=!acik;
+  for(const e of document.querySelectorAll("[data-kol]"))e.hidden=e.dataset.kol!==hTab;const P=hP(),kir={role:P.role.kirli||P.dem.kirli,hucre:P.hucre.kirli,kesici:P.kesici.kirli};
+  for(const b of $("hTabs").children){const k=b.dataset.k;b.setAttribute("aria-pressed",k===hTab);b.textContent=tad(k)+(kir[k]?" (kaydedilmedi)":"")}
+  $("hKaydet").textContent=tad(hTab)+" bilgilerini kaydet";
+}
+function hSira(){
+  hTabCiz();
+  const P=hP(),d=P.dem,takili=!!hAktif("role"),sok=hSokulen(),dem=d.ac||!takili&&!sok.length,dolu=d.dosya.length||d.deger.some(v=>v.trim()),acik=takili||!dem||d.yok||dolu;
+  $("hp_dem").hidden=!dem;$("hi_dem").hidden=d.yok;$("hYok").checked=d.yok;$("hYok").closest("label").hidden=!!dolu||!!sok.length||takili||d.ac;$("hDemEkle").hidden=dem&&!d.ac||!!dolu;$("hDemEkle").textContent=d.ac?"Demontaj eklemekten vazgeç":"Demontaj ekle";$("hTar").value=d.dt;$("hTar").max=gun(Date.now());$("hDepo").checked=d.depo;$("hMTar").value=P.role.dt;$("hMTar").max=gun(Date.now());
+  $("hb_dem").textContent=(takili?"":"1. ")+"Demontaj edilen (sökülen) röle";$("hb_role").textContent=takili?"Takılı röle (montaj)":(dem?"2. ":"")+"Montaj edilen (takılan) röle";
+  $("hp_role").disabled=!acik;$("hi_role").hidden=!acik;$("hk_role").hidden=acik;$("hk_role").textContent="Önce yukarıya sökülen röleyi girin. Sökülen röle yoksa kutuyu işaretleyin.";
+  $("hSok").hidden=!sok.length;$("hSok").innerHTML=`<h3>Demontaj edilen röleler</h3><ul class="sok">${sok.map(r=>{const u=urller[r.foto]?.u,sn=alanDeger(r,"Seri no");return`<li>${u?`<span class="fx"><a href="${h(u)}" target="_blank" rel="noopener"><img src="${h(u)}" alt="Sökülen rölenin fotoğrafı"></a>${fX("fana",r.id)}</span>`:""}<div><b>${h(cihazAdi(r)||"Röle")}</b>${sn?`<br>Seri no ${h(sn)}`:""}<br>${alanDeger(r,MT)?`Montaj tarihi ${h(alanDeger(r,MT))}<br>`:""}<span class="rozet demontaj">Demontaj edildi${r.demontaj_zaman?": "+dTarih(r.demontaj_zaman):""}</span></div></li>`}).join("")}</ul>${(()=>{const f=hEkFoto("dem").filter(x=>urller[x.foto]);return f.length?`<p class="kucuk">Sökülen rölenin diğer fotoğrafları</p><div class="fon">${f.map(x=>`<span><a href="${h(urller[x.foto].u)}" target="_blank" rel="noopener"><img src="${h(urller[x.foto].u)}" alt="Sökülen rölenin fotoğrafı"></a>${fX("fid",x.id)}</span>`).join("")}</div>`:""})()}<p class="kucuk"><a href="#${hYk}-role-${hId}-demontaj">Düzelt veya sil</a></p>`;
+}
+function hucreIskelet(k){
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><div class="head"><div><h1>${h(hAdi)}</h1><p class="dim">${h(yerAd(yer[hYk]))}, ${h(k.ad)}</p></div></div><form id="hForm" autocomplete="off" novalidate><div class="yapi"><label for="hYapi">Hücre yapısı<select id="hYapi"><option value="">Seçin</option>${YAPILAR.map(x=>`<option>${x}</option>`).join("")}</select></label><p id="hYapiN" class="kucuk dim" hidden>Açık şaltta hücre bilgisi yerine yalnız akım trafosu bilgisi girilir.</p><p id="hYapiM" class="kucuk dim" role="status"></p></div><div class="sekme" id="hTabs" role="group" aria-label="Röle, hücre veya kesici"><button type="button" data-k="role"></button><button type="button" data-k="hucre"></button><button type="button" data-k="kesici"></button></div><div class="tek"><div class="kol" data-kol="role"><p style="margin:0 0 16px"><button type="button" id="hDemEkle" hidden>Demontaj ekle</button></p>${hPanel("dem")}${hPanel("role")}<section id="hSok" hidden></section></div><div class="kol" data-kol="hucre">${hPanel("hucre")}</div><div class="kol" data-kol="kesici">${hPanel("kesici")}</div></div><div class="kaybar"><button class="main buyuk" id="hKaydet">Kaydet</button><p id="hMesaj" role="status"></p></div></form>
+<p style="margin:28px 0 0;display:flex;flex-wrap:wrap;gap:10px 20px"><a href="#${hYk}-foto-${hId}">Bu kabinin tüm fotoğrafları</a></p></div></section>`;
+  $("hTabs").onclick=e=>{const b=e.target.closest("button");if(b){hTab=b.dataset.k;$("hMesaj").textContent="";hTabCiz()}};$("hForm").addEventListener("input",e=>{if(e.target.id!=="hYapi")hTabCiz()});
+  $("hYapi").onchange=e=>yapiKaydet(e.target.value);
+  $("hForm").onsubmit=e=>{e.preventDefault();hKaydet()};
+  for(const t in PANEL){
+    const P=()=>hP()[t],sec=e=>{const l=[...e.target.files];e.target.value="";hFotoEkle(t,l)};
+    $("hc_"+t).onchange=$("hy_"+t).onchange=sec;$("hm_"+t).oninput=e=>{P().fm=e.target.value;P().kirli=true};
+    ALANLAR[t].forEach((_,i)=>$(`hv_${t}_${i}`).oninput=e=>{P().deger[i]=e.target.value;P().suphe[i]=false;P().kirli=true;e.target.classList.remove("suphe");if(t==="dem")hSira()});
+    ALANLAR[t].forEach((_,i)=>{if(secmeli(t,i))$(`hs_${t}_${i}`).onchange=e=>{const v=e.target.value,p=P();(p.diger??={})[i]=v==="*";if(v!=="*")p.deger[i]=v;p.suphe[i]=false;p.kirli=true;if(roleMi(t)&&v!=="*")markaModel(j=>p.deger[j],(j,x)=>{p.deger[j]=x;p.suphe[j]=false;p.diger[j]=false},i);hPanelCiz(t);hSira();if(v==="*")$(`hv_${t}_${i}`).focus()}});
+    $("ho_"+t).onclick=e=>{const b=e.target.closest("button");if(!b||$("hKaydet").disabled)return;if(b.dataset.fid||b.dataset.fana)return hFotoSil(b);const[x]=P().dosya.splice(+b.dataset.i,1);URL.revokeObjectURL(x.url);hPanelCiz(t);hSira()};
+  }
+  const Dm=()=>hP().dem;$("hYok").onchange=e=>{Dm().yok=e.target.checked;hSira()};$("hTar").oninput=e=>{Dm().dt=e.target.value;Dm().kirli=true};$("hBugun").onclick=()=>{Dm().dt=gun(Date.now());Dm().kirli=true;hSira()};$("hDepo").onchange=e=>Dm().depo=e.target.checked;$("hMTar").oninput=e=>{hP().role.dt=e.target.value;hP().role.kirli=true};$("hMBugun").onclick=()=>{hP().role.dt=gun(Date.now());hP().role.kirli=true;hSira()};
+  $("hSok").onclick=e=>{const b=e.target.closest("[data-fid],[data-fana]");if(b&&!$("hKaydet").disabled)hFotoSil(b)};$("hDemEkle").onclick=()=>{const d=Dm();d.ac=!d.ac;d.yok=false;if(!d.ac){d.dt="";d.kirli=false}hSira();if(d.ac)$("hp_dem").scrollIntoView({block:"center"})};
+  $("hForm").onclick=e=>{const b=e.target.closest("[data-is]");if(b)$((b.dataset.is==="cek"?"hc_":"hy_")+b.closest("[data-t]").dataset.t).click()};
+  $("hDem").onclick=()=>{const x=hAktif("role");if(x)aktarAc(x)};
+  hDoldur();
+}
+const FAC={"Takılan röle":"role","Hücre fotoğrafı":"hucre","Akım trafosu fotoğrafı":"hucre","Kesici fotoğrafı":"kesici"};
+const hEkFoto=t=>{const R=hP().role.rec,yeni=x=>R&&Date.parse(x.zaman)>=R.zaman-6e4;return hFoto.filter(x=>x.hucre===hAdi&&(t==="dem"?x.aciklama==="Sökülen röle"||FAC[x.aciklama]==="role"&&!yeni(x):FAC[x.aciklama]===t&&(t!=="role"||yeni(x))))};
+function eminMi(b){
+  if(b.dataset.emin)return true;b.dataset.emin=1;b.textContent="Sil?";setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.emin;b.textContent="×"}},5000);return false;
+}
+const fX=(ad,id,et)=>`<button type="button" data-${ad}="${h(id)}" aria-label="${et||"Fotoğrafı sil"}" title="Fotoğrafı sil">×</button>`;
+// Kaydın kendi fotoğrafını kaldırır; yazılı bilgiler kalır
+async function kayitFotoSil(b,r){
+  if(!r?.foto||!eminMi(b))return false;b.disabled=true;const f=r.foto;
+  const{data,error}=await sb.from("kayitlar").update({foto:null}).eq("id",r.id).eq("foto",f).select("id").then(y=>y,error=>({error}));
+  if(error||!data?.length){b.disabled=false;delete b.dataset.emin;b.textContent="×";const m=eskiVt(error)||"Fotoğraf silinemedi. Sayfayı yenileyip tekrar deneyin.";if($("hMesaj")){$("hMesaj").textContent=m;$("hMesaj").className="hata"}else alert(m);return false}
+  r.foto=null;fotoTemizle(f);return true;
+}
+async function hFotoSil(b){
+  if(b.dataset.fana){const no=hNo,r=(hKayit||[]).find(x=>x.id===b.dataset.fana);if(await kayitFotoSil(b,r)&&no===hNo){for(const t in PANEL){const P=hP()[t];if(P.rec?.id===r.id)P.rec.foto=null;hFotoCiz(t)}hSira()}return}
+  const x=hFoto.find(x=>x.id===b.dataset.fid);if(!x)return;
+  if(!eminMi(b))return;
+  b.disabled=true;const{error}=await sb.from("kabin_foto").delete().eq("id",x.id);if(error){b.disabled=false;delete b.dataset.emin;b.textContent="×";$("hMesaj").textContent=eskiVt(error)||"Fotoğraf silinemedi. Yeniden deneyin.";$("hMesaj").className="hata";return}
+  sb.storage.from("fotograflar").remove([x.foto]);hFoto=hFoto.filter(y=>y!==x);for(const t in PANEL)hFotoCiz(t);hSira();
+}
+async function hDoldur(){
+  const no=hNo,l=[...Object.keys(PANEL).map(hAktif).filter(Boolean),...hSokulen()];
+  for(const t in PANEL){const P=hP()[t],x=hAktif(t)||null;P.rec=x;if(!P.kirli){P.deger=ALANLAR[t].map(a=>{const y=x&&D(x).find(y=>ayniAlan(y.ad,a));return y?[y.deger,y.birim].filter(Boolean).join(" "):""});P.suphe=[];P.diger={};P.fm=x?.foto_metin||"";if(t==="role")P.dt=mtOku(x)}hPanelCiz(t)}
+  hSira();await imzala([...l,...hFoto]);if(no===hNo){for(const t in PANEL)hFotoCiz(t);hSira()}
+}
+function hPanelCiz(t){
+  const P=hP()[t];P.deger.forEach((v,i)=>{const e=$(`hv_${t}_${i}`);if(e.value!==v)e.value=v;e.classList.toggle("suphe",!!P.suphe[i]);if(secmeli(t,i)){const c=$(`hs_${t}_${i}`),dg=!!P.diger?.[i];c.innerHTML=secOpt(secGrup(t,i,P.deger[0]),v,dg);e.hidden=!dg;c.classList.toggle("suphe",!!P.suphe[i])}});
+  $("hm_"+t).value=P.fm;$("hx_"+t).hidden=!P.fm;$("hz_"+t).textContent=P.rec?`Kayıt: ${zaman(P.rec.zaman)}${P.rec.kisi_ad?", "+P.rec.kisi_ad:""}${P.rec.duzeltme?". Son değişiklik: "+zaman(P.rec.duzeltme):""}`:"Henüz kaydedilmedi.";
+  if(t==="role")$("hDem").hidden=!P.rec;if(t==="dem")$("hz_dem").textContent="";hFotoCiz(t);
+}
+function hFotoCiz(t){
+  const P=hP()[t],u=P.rec?.foto&&urller[P.rec.foto]?.u;
+  $("ho_"+t).innerHTML=(u?`<span><a href="${h(u)}" target="_blank" rel="noopener"><img src="${h(u)}" alt="Kayıtlı fotoğraf"></a>${fX("fana",P.rec.id)}</span>`:"")+(t==="dem"?[]:hEkFoto(t)).map(x=>{const v=urller[x.foto]?.u;return v?`<span><a href="${h(v)}" target="_blank" rel="noopener"><img src="${h(v)}" alt="Kayıtlı fotoğraf"></a><button type="button" data-fid="${h(x.id)}" aria-label="Kayıtlı fotoğrafı sil">×</button></span>`:""}).join("")+P.dosya.map((x,i)=>`<span><img src="${h(x.url)}" alt="Eklenecek fotoğraf ${i+1}"><button type="button" data-i="${i}" aria-label="${i+1}. fotoğrafı çıkar">×</button></span>`).join("");
+}
+async function hFotoEkle(t,l){
+  const no=hNo,P=hP()[t],de=(m,x)=>{if(no===hNo&&$("hd_"+t)){$("hd_"+t).textContent=m;$("hd_"+t).className="hdur"+(x?" hata":"")}},yeni=[];
+  for(const f of l)if(!f.type||f.type.startsWith("image/")){const x={f,blob:await kucult(f)};x.url=URL.createObjectURL(x.blob);P.dosya.push(x);yeni.push(x);P.kirli=true;if(no===hNo){hFotoCiz(t);hSira()}}
+  if(!yeni.length)return;de("Fotoğraf okunmak için sırada.");
+  // Tek okuyucu var: iki bölümün fotoğrafları sırayla okunur
+  kuyruk=kuyruk.then(async()=>{let n=0,hata=false,adim=0;
+    for(const x of yeni){if(no!==hNo)return;if(!P.dosya.includes(x))continue;
+      try{const w=await okuyucuAl(),son=await fotoOkuTam(w,x.f,true,()=>no!==hNo,()=>de(`Fotoğraf okunuyor, adım ${++adim}. Bir dakika kadar sürebilir.`));if(!son||no!==hNo)return;
+        for(const b of t==="hucre"||t==="kesici"?hucreAlan(son,t):besAlan(son,"role")){const i=ALANLAR[t].indexOf(b.ad);if(i>=0&&!P.deger[i]&&!(t==="hucre"&&i<4&&acikSalt())){P.deger[i]=b.deger;P.suphe[i]=b.suphe;n++}}
+        if(son.metin)P.fm=[P.fm,son.metin].filter(Boolean).join("\n\n").slice(0,10000);hPanelCiz(t);hSira()}catch{hata=true}}
+    de(n?`${n} alan dolduruldu. Boş kalanları elle yazın ve hepsini fotoğrafla karşılaştırın.${P.suphe.some(Boolean)?" Kırmızı çerçeveliler kesin okunamadı.":""}`:hata?"Fotoğraf okunamadı. Alanları elle yazın; fotoğraf yine de saklanır.":"Boş alanlara uyan bir değer okunamadı. Elle yazın; fotoğraf yine de saklanır.",!n);
+  }).catch(()=>{});
+}
+// Hücre veya kesici etiketinden yalnız istenen alanları seçer
+function hucreAlan(son,t){
+  const m=son.metin,ek=etiketBul(m),b=ad=>son.deger.find(x=>x.ad===ad),o=[],A=ALANLAR[t],koy=(i,v,s)=>{if(v)o.push({ad:A[i],deger:v,suphe:s!==false})};
+  const ger=p=>{const x=new RegExp("(?:"+p+")[^\\d\\n]{0,40}?"+GER,"iu").exec(m);return x&&x[1].replace(/§/g,"5").replace(/\s+/g,"")+" "+x[2].replace(/\s+/g,"").toUpperCase()};
+  const y=/(?:y[ıi]l[ıi]?|year|date|tar[iı]h[iı]?|mfg|manufactured|[üu]ret[iı]m|[iıİ]mal(?:at)?)[^\d\n]{0,16}(?:\d{1,2}[./-]){0,2}((?:19|20)\d\d)/iu.exec(m)?.[1];
+  const a=/(?:anma\s*ak[ıi]m[ıi]?|nom[iı]nal\s*ak[ıi]m[ıi]?|rated\s*(?:normal\s*)?current|(?:^|[^\p{L}])[Il1][nr])\s*[:;.=]*\s*(\d{2,5})\s*A(?![\p{L}])/imu.exec(m),ak=a&&a[1]+" A",tip=[b("Tip")?.deger||ek.Tip,b("Tip")?.suphe!==false];
+  if(t==="hucre"){
+    const q=slug(m),hm=HMARKA.find(x=>slug(x).length>4&&q.includes(slug(x))),v=b("Marka")?.deger||ek.Marka,ro=/(?:^|[^\d.,/-])(\d{2,4}(?:\s*-\s*\d{2,4})?)\s*\/\s*([15](?:\s*[-/]\s*[15])?)(?![\d.,/])/m.exec(m);
+    koy(0,hm||HMARKA.find(x=>v&&slug(v).startsWith(slug(x)))||v,true);koy(1,...tip);koy(2,y);koy(3,ak);koy(4,ro&&ro[1].replace(/\s+/g,""));koy(5,ro&&ro[2][0]);koy(6,/toro[iı]d/iu.test(m)?"Toroidal":"")}
+  else{koy(0,...tip);koy(1,b("Seri no")?.deger||ek["Seri no"],b("Seri no")?.suphe!==false);koy(2,y);koy(3,ak);koy(4,ger("kapama|kapatma|clos"));koy(5,ger("a[çc]ma|trip|open"));koy(6,ger("motor|kurma|yay|spring|charg"))}
+  return o;
+}
+async function hKaydet(){
+  const no=hNo,durum=hP(),kid=hId,yk=hYk,hc=hAdi,kad=bul(kid)?.ad||"",m=(t,x)=>{if(no===hNo&&$("hMesaj")){$("hMesaj").textContent=t;$("hMesaj").className=x?"hata":""}};
+  const is=(hTab==="role"?["dem","role"]:[hTab]).filter(t=>{const P=durum[t];return P.kirli&&!(t==="dem"&&(P.yok||$("hp_dem").hidden))&&!(t==="role"&&$("hp_role").disabled)&&(P.rec||P.dosya.length||P.deger.some(v=>v.trim()))});if(!is.length)return m("Kaydedilecek bir değişiklik yok.");
+  const th=is.includes("dem")&&tarihHata(durum.dem.dt);if(th)return m(th,1);const mh=is.includes("role")&&durum.role.dt&&tarihHata(durum.role.dt,"Montaj");if(mh)return m(mh,1);
+  $("hKaydet").disabled=true;m("Kaydediliyor.");const tamam=[];let bolum="";
+  const yukle=async x=>{if(x.yol)return x.yol;const yol=`kabin/${kid}/${crypto.randomUUID()}.${({"image/png":"png","image/webp":"webp"})[x.blob.type]||"jpg"}`,{error}=await sb.storage.from("fotograflar").upload(yol,x.blob,{contentType:x.blob.type||"image/jpeg"});if(error)throw error;return x.yol=yol};
+  try{
+    for(const t of is){bolum=t==="hucre"&&acikSalt()?"Akım trafosu bilgileri":PANEL[t];const P=durum[t],T=()=>sb.from("kayitlar"),ana=!P.rec?.foto&&!P.anaYol&&P.dosya[0],foto=ana?await yukle(ana):P.rec?.foto||P.anaYol||null;
+      const ekler=P.rec?D(P.rec).filter(y=>y.ad!==CTORAN&&!ALANLAR[t].some(a=>ayniAlan(y.ad,a))):[];if(t==="hucre"&&P.deger[4].trim()&&P.deger[5].trim())ekler.push({ad:CTORAN,deger:P.deger[4].trim()+"/"+P.deger[5].trim(),birim:""});
+      const o={kabin_id:kid,kabin:kad,hucre:hc,degerler:[...ALANLAR[t].map((ad,i)=>({ad,deger:P.deger[i].trim(),birim:""})).filter(y=>y.deger),...(t==="role"?mtYaz(ekler,P.dt):ekler)],foto,foto_metin:P.fm.trim()};
+      if(t==="dem"){P.ac=true; // sabit kimlikler: yarıda kalırsa yeniden Kaydet çift kayıt açmaz
+        const ts=new Date(gunTs(P.dt)).toISOString(),nt=`${zaman(Date.now())} Demontaj (${P.dt.split("-").reverse().join(".")}): ${yerYaz(yk,kad,hc)}${P.depo?" > "+depoAd(yk):""}${ad?" ("+ad+")":""}`,g={...o,not:nt,kisi_ad:ad};
+        const{data,error}=await T().upsert({...g,id:P.yid||=crypto.randomUUID(),key:yk+"-role",islem:"demontaj",demontaj_zaman:ts}).select().maybeSingle();if(error)throw error;
+        if(data&&Math.abs(Date.parse(data.demontaj_zaman)-gunTs(P.dt))>2000)throw{ozel:ESKI2};
+        if(P.depo){const{error:e2}=await T().upsert({...g,id:P.did||=crypto.randomUUID(),key:"depo-"+yk.split("-")[0]+"-role",kabin_id:null,kabin:"",hucre:"",islem:""});if(e2)throw e2}
+        if(ana){P.dosya.shift();P.anaYol=foto}
+      }else{
+      const q=P.rec?(t==="role"?T().update(o).eq("id",P.rec.id).neq("islem","demontaj"):T().update(o).eq("id",P.rec.id)):T().upsert({...o,id:P.yid||=crypto.randomUUID(),key:yk+"-"+t,islem:t==="role"?"montaj":"",kisi_ad:ad});
+      const{data,error}=await q.select().maybeSingle();if(error)throw error;
+      if(!data){P.rec=null;throw{ozel:bolum+": kayıt bu sırada silinmiş veya demontaj edilmiş. Yeniden Kaydet derseniz yeni kayıt açılır."}}
+      P.rec=cevir(data);P.yid=null;if(ana){URL.revokeObjectURL(ana.url);P.dosya.shift()}}
+      while(P.dosya.length){const x=P.dosya[0],yol=await yukle(x),{error}=await sb.from("kabin_foto").insert({key:yk,kabin_id:kid,hucre:hc,aciklama:{dem:"Sökülen röle",role:"Takılan röle",hucre:acikSalt()?"Akım trafosu fotoğrafı":"Hücre fotoğrafı",kesici:"Kesici fotoğrafı"}[t],foto:yol,kisi_ad:ad});if(error)throw error;URL.revokeObjectURL(x.url);P.dosya.shift()}
+      P.kirli=false;if(t==="dem")durum.dem=hBos("dem");tamam.push(bolum);if(no===hNo)$("hd_"+t).textContent="";
+    }
+    m("Kaydedildi: "+tamam.join(" ve ").toLocaleLowerCase("tr")+", "+zaman(Date.now()));
+  }catch(e){m(e?.ozel||eskiVt(e)||`${tamam.length?tamam.join(" ve ")+" kaydedildi. ":""}${bolum} kaydedilemedi. Bağlantınızı kontrol edip yeniden Kaydet deyin; yazdıklarınız duruyor.`,1)}
+  if(no===hNo){$("hKaydet").disabled=false;hGetir().catch(()=>{})}
+}
+/* Kabin ve hücre fotoğrafları: herkesin eklediği fotoğraflar hücreye göre gruplanır */
+const GENEL="Kabin geneli";
+function fotoSayfa(yk,id){
+  const v=yer[yk];fListe=null;fSec.forEach(x=>URL.revokeObjectURL(x.url));fSec=[];const no=++fNo;
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><div class="head"><div><h1 id="fAd">Kabin fotoğrafları</h1><p class="dim">${v[0]}, ${v[1]}</p></div></div>
+<form id="fForm" class="fform" autocomplete="off"><h2>Fotoğraf paylaş</h2><label for="fHucre">Hücre<select id="fHucre"><option value="">${GENEL}</option></select></label><label for="fAcik">Açıklama<input id="fAcik" maxlength="1000" placeholder="İsteğe bağlı"></label>
+<div class="foto"><button type="button" id="fCek">Fotoğraf çek</button><button type="button" id="fYuk">Fotoğraf seç</button></div><input type="file" id="fgCek" accept="image/*" capture="environment" hidden><input type="file" id="fgYuk" accept="image/*" multiple hidden>
+<div id="fOn" class="fon"></div><p id="fMesaj" role="status"></p><button class="main" id="fPay" disabled>Paylaş</button></form>
+<div class="bar" style="margin-top:36px"><h2>Fotoğraflar</h2><label for="fSuz">Göster<select id="fSuz"><option value="*">Tüm hücreler</option></select></label></div><div id="fGal"><p class="dim">Fotoğraflar yükleniyor.</p></div></div></section>`;
+  const ekle=e=>{const l=[...e.target.files];e.target.value="";for(const f of l)if(f.type.startsWith("image/")||!f.type)fSec.push({f,url:URL.createObjectURL(f)});fOnCiz()};
+  $("fCek").onclick=()=>$("fgCek").click();$("fYuk").onclick=()=>$("fgYuk").click();$("fgCek").onchange=$("fgYuk").onchange=ekle;
+  $("fOn").onclick=e=>{const b=e.target.closest("button");if(b&&!$("fPay").dataset.is){URL.revokeObjectURL(fSec[+b.dataset.i].url);fSec.splice(+b.dataset.i,1);fOnCiz()}};
+  $("fForm").onsubmit=e=>{e.preventDefault();fPaylas(yk,id,no)};$("fSuz").onchange=()=>fGalCiz();$("fGal").onclick=fGalTik;
+  kabinGetir(yk).then(l=>{if(no!==fNo||V!=="foto")return;const k=l.find(x=>x.id===id);if(!k){$("fAd").textContent="Kabin bulunamadı";$("fForm").hidden=true;return}
+    $("fAd").textContent=k.ad;const o=[...new Set(k.hucreler.map(hAd))].filter(Boolean).map(a=>`<option>${h(a)}</option>`).join("");$("fHucre").insertAdjacentHTML("beforeend",o);$("fSuz").insertAdjacentHTML("beforeend",`<option value="">${GENEL}</option>`+o)}).catch(()=>{});
+  fGetir(id,no);
+  fKanal=sb.channel("foto-"+id).on("postgres_changes",{event:"*",schema:"public",table:"kabin_foto"},()=>fGetir(id,no)).subscribe();
+}
+function fOnCiz(){$("fOn").innerHTML=fSec.map((x,i)=>`<span><img src="${h(x.url)}" alt="Seçilen fotoğraf ${i+1}"><button type="button" data-i="${i}" aria-label="${i+1}. fotoğrafı çıkar">×</button></span>`).join("");$("fPay").disabled=!fSec.length;$("fPay").textContent=fSec.length>1?fSec.length+" fotoğrafı paylaş":"Paylaş"}
+async function fPaylas(yk,id,no){
+  if(!fSec.length||$("fPay").dataset.is)return;const hucre=$("fHucre").value,aciklama=$("fAcik").value.trim(),top=fSec.length,m=(t,x)=>{if(no===fNo&&V==="foto"){$("fMesaj").textContent=t;$("fMesaj").className=x?"hata":""}};let n=0;
+  const is=fSec;$("fPay").dataset.is=1;$("fPay").disabled=true;
+  try{
+    while(is.length){
+      m(`Yükleniyor: ${n+1} / ${top}`);const x=is[0];
+      if(!x.yol){const b=await kucult(x.f),yol=`kabin/${id}/${crypto.randomUUID()}.${({"image/png":"png","image/webp":"webp"})[b.type]||"jpg"}`,{error}=await sb.storage.from("fotograflar").upload(yol,b,{contentType:b.type||"image/jpeg"});if(error)throw error;x.yol=yol}
+      const{error}=await sb.from("kabin_foto").insert({key:yk,kabin_id:id,hucre,aciklama,foto:x.yol,kisi_ad:ad});if(error)throw error;
+      URL.revokeObjectURL(x.url);is.shift();n++;if(no===fNo&&V==="foto")fOnCiz(),$("fPay").disabled=true;
+    }
+    if(no===fNo&&V==="foto"){m(n>1?n+" fotoğraf paylaşıldı.":"Fotoğraf paylaşıldı.");$("fAcik").value=""}
+  }catch(e){m(eskiVt(e)||`${n?n+" fotoğraf paylaşıldı, ":""}${is.length} fotoğraf yüklenemedi. Bağlantınızı kontrol edip yeniden Paylaş deyin.`,1)}
+  if(no===fNo&&V==="foto"){delete $("fPay").dataset.is;fOnCiz();fGetir(id,no)}
+}
+async function fGetir(id,no){
+  const{data,error}=await sb.from("kabin_foto").select().eq("kabin_id",id).order("zaman",{ascending:false}).limit(500);if(no!==fNo||V!=="foto")return;
+  if(error){if(!fListe)$("fGal").innerHTML=`<p class="hata">${h(eskiVt(error)||"Fotoğraflar açılamadı. Bağlantınızı kontrol edin.")}</p>`;return}
+  const l=data.map(x=>({...x,zaman:Date.parse(x.zaman)}));await imzala(l);if(no!==fNo||V!=="foto")return;fListe=l;fGalCiz();
+}
+function fGalCiz(){
+  if(!fListe)return;const s=$("fSuz").value,l=fListe.filter(x=>s==="*"||x.hucre===s),g=new Map;for(const x of l)g.set(x.hucre,[...(g.get(x.hucre)||[]),x]);
+  $("fGal").innerHTML=[...g].sort((a,b)=>a[0].localeCompare(b[0],"tr",{numeric:true})).map(([hc,f])=>`<h3 class="fgrup">${h(hc||GENEL)} <span class="dim num">(${f.length})</span></h3><ul class="gal">${f.map(x=>{const u=urller[x.foto]?.u;return`<li><div class="fx">${u?`<a href="${h(u)}" target="_blank" rel="noopener"><img src="${h(u)}" alt="${h((hc||GENEL)+" fotoğrafı")}" loading="lazy"></a>`:'<p class="dim">Fotoğraf açılamadı.</p>'}${fX("fsil",x.id)}</div>${x.aciklama?`<p>${h(x.aciklama)}</p>`:""}<p class="dim kucuk">${zaman(x.zaman)}${x.kisi_ad?", "+h(x.kisi_ad):""}</p></li>`}).join("")}</ul>`).join("")||`<p>${fListe.length?"Bu hücrede fotoğraf yok.":"Bu kabinde henüz fotoğraf yok. İlkini yukarıdan paylaşın."}</p>`;
+}
+async function fGalTik(e){
+  const b=e.target.closest("button");if(!b)return;const x=fListe.find(x=>x.id===b.dataset.fsil);if(!x)return;
+  if(!eminMi(b))return;
+  b.disabled=true;const{error}=await sb.from("kabin_foto").delete().eq("id",x.id);if(error){b.disabled=false;delete b.dataset.emin;b.textContent="×";alert(eskiVt(error)||"Fotoğraf silinemedi. Yeniden deneyin.");return}
+  sb.storage.from("fotograflar").remove([x.foto]);fListe=fListe.filter(y=>y!==x);if(V==="foto")fGalCiz();
+}
+function turSayfa(){
+  const v=yer[key.split("-").slice(0,2).join("-")],t=rol();
+  if(!taslak[key]||temiz(taslak[key]))taslak[key]=yeniTaslak(t,taslak[key]);
+  $("sayfa").innerHTML=`<section class="band"><div class="in"><div class="head"><div><h1 id="tBas">${v[1]} ${TUR[t].toLocaleLowerCase("tr")}${v[0]===v[1]?"":" "+ISLEM[sekme].toLocaleLowerCase("tr")}</h1>${v[0]===v[1]?"":`<p class="dim" id="tAlt">${v[0]}</p>`}</div><button id="yeniBtn" class="main buyuk">Yeni kayıt</button></div>
+
+<dialog id="formD" class="genis" aria-labelledby="fbas"><form id="form" autocomplete="off"><h2 id="fbas"></h2>
+<div id="fotoKutu"><p style="margin-bottom:10px">Etiketin fotoğrafını ekleyin, satırlar kendiliğinden dolsun.</p><div class="foto"><button type="button" id="kamera" class="main">Fotoğraf çek</button><button type="button" id="galeri" class="main">Fotoğraf yükle</button></div><input type="file" id="fKamera" accept="image/*" capture="environment" hidden><input type="file" id="fGaleri" accept="image/*" hidden><div id="onizle" hidden style="margin-top:12px"><img alt="Seçilen fotoğraf"><button type="button" class="small" id="fotoSil">Fotoğrafı kaldır</button></div><p id="fdurum" role="status" style="margin-top:10px"></p></div>
+<fieldset id="islemKutu" class="sec"><legend>İşlem</legend>${["montaj","demontaj"].map(x=>`<label for="i_${x}"><input type="radio" name="islem" id="i_${x}" value="${x}"><span>${x==="montaj"?"Montaj":"Demontaj"}</span></label>`).join("")}</fieldset>
+<label for="dTar" id="dKutu" hidden>Demontaj tarihi<span class="tarih"><input type="date" id="dTar"><button type="button" class="small" id="dBugun">Bugün</button></span></label>
+<div id="kabinKutu" style="display:grid;gap:18px"><label for="kabin">Kabin<input id="kabin" list="kabinSecenek" maxlength="200" placeholder="Yazıp listeden seçin"></label><datalist id="kabinSecenek"></datalist><p id="kabinNot" class="dim" style="font-size:14px;margin-top:-12px" hidden>Bu ad listede yok; yazdığınız gibi kaydedilir.</p><label for="hucre" id="hucreKutu" hidden>Hücre<select id="hucre"></select></label></div>
+<label for="cihaz" hidden>Cihaz adı<input id="cihaz" maxlength="120"></label>
+<div><div id="satirlar"></div><button type="button" id="ekle" hidden>Satır ekle</button></div>
+<details id="fmKutu" hidden><summary>Fotoğraftaki tüm yazılar</summary><textarea id="fmetin" rows="7" maxlength="10000" aria-label="Fotoğraftaki tüm yazılar"></textarea><p class="dim kucuk">Fotoğrafla birlikte kayda eklenir. Yanlış okunan yeri düzeltebilirsiniz.</p></details>
+<label for="not">Not<textarea id="not" rows="2" maxlength="2000" placeholder="İsteğe bağlı"></textarea></label>
+<p id="mesaj" role="status"></p><div class="foto"><button class="main" id="kaydet"></button><button type="button" id="vazgec">Vazgeç</button></div><p class="dim" style="font-size:14px">Kayıt zamanı, kaydettiğiniz anda otomatik eklenir.</p></form></dialog>
+<p id="bilgi" class="bilgi" role="status" hidden></p><div><div class="bar"><div><h2>Kayıtlar</h2>${kabinSec?`<p><b id="kBaslik"></b> <a href="#${key}-${sekme}">Tüm ilçeyi göster</a></p>`:""}</div><button class="sessiz" id="csv">Excel için indir (CSV)</button></div><div id="sekmeler" class="sekme" role="group" aria-label="Montaj veya demontaj kayıtları"><button data-s="montaj"></button><button data-s="demontaj"></button></div><label for="ara" style="margin-bottom:16px">Kayıtlarda ara<input id="ara" type="search" autocomplete="off"></label><ul class="kay" id="liste"><li class="dim">Kayıtlar yükleniyor.</li></ul></div></div></section>`;
+  $("yeniBtn").onclick=()=>{if(taslak[key].id){taslak[key]=yeniTaslak(t,kabinSec?{kabin:bul(kabinSec)?.etiket,kid:kabinSec}:null);foto=null;formCiz()}$("mesaj").textContent="";$("formD").showModal()};
+  if(!key.startsWith("depo-")&&(!kabinSec||t==="role")){const u=key.split("-").slice(0,2).join("-");$("yeniBtn").textContent=kabinSec?"Hücre seçin":"Kabin seçin";$("yeniBtn").onclick=()=>location.hash=kabinSec?u+"-kabin-"+kabinSec:u}else if(kabinSec)$("yeniBtn").textContent="Redresör ekle";
+  const d=()=>taslak[key],ik=key.split("-").slice(0,2).join("-");
+  $("kabinKutu").hidden=$("sekmeler").hidden=ik.startsWith("depo-");$("islemKutu").onchange=e=>{d().islem=e.target.value;dtCiz()};$("dTar").oninput=e=>d().dt=e.target.value;$("dBugun").onclick=()=>{d().dt=gun(Date.now());dtCiz()};$("sekmeler").onclick=e=>{const b=e.target.closest("button");if(b)sekmeAc(b.dataset.s)};if(!ik.startsWith("depo-")){const k0=key;kabinGetir(ik).then(l=>{if(k0!==key||V!=="tur")return;$("kabinSecenek").innerHTML=l.map(x=>`<option value="${h(x.etiket)}">`).join("");
+    const x=l.find(x=>x.id===kabinSec);if(x){$("kBaslik").textContent=x.ad;$("tBas").textContent=x.ad;$("tAlt").textContent=yerAd(v)+". "+TUR[t]+" "+ISLEM[sekme].toLocaleLowerCase("tr");if(!d().id&&d().kid!==x.id){d().kabin=x.etiket;d().kid=x.id;d().hucre=""}}kabinCiz()}).catch(()=>{})}
+  $("kabin").oninput=e=>{d().kabin=e.target.value;const x=kabinler[ik]?.find(x=>x.etiket===e.target.value.trim());if(d().kid!==(x?.id||null))d().hucre="";d().kid=x?.id||null;hucreCiz()};$("hucre").onchange=e=>d().hucre=e.target.value;
+  $("cihaz").oninput=e=>d().cihaz=e.target.value;$("not").oninput=e=>d().not=e.target.value;
+  $("fmetin").oninput=e=>d().fm=e.target.value;$("ekle").onclick=()=>{d().rows.push(bosSat());satirlar();$("satirlar").lastElementChild.querySelector("input").focus()};
+  $("satirlar").oninput=e=>{const[f,i]=e.target.id.split("_");if(f==="sec")return;d().rows[i][f]=e.target.value;if(d().rows[i].suphe){d().rows[i].suphe=false;e.target.classList.remove("suphe")}};
+  $("satirlar").onchange=e=>{if(!e.target.id.startsWith("sec_"))return;const i=+e.target.id.slice(4),l=d().rows,v=e.target.value;l[i].diger=v==="*";l[i].suphe=false;if(v!=="*"){l[i].deger=v;markaModel(j=>l[j].deger,(j,x)=>{l[j].deger=x;l[j].diger=l[j].suphe=false},i)}satirlar();$((v==="*"?"deger_":"sec_")+i).focus()};
+  $("satirlar").onclick=e=>{const b=e.target.closest("button");if(b){d().rows.splice(+b.dataset.i,1);if(!d().rows.length)d().rows.push(bosSat());satirlar()}};
+  $("kamera").onclick=()=>$("fKamera").click();$("galeri").onclick=()=>$("fGaleri").click();
+  $("fKamera").onchange=$("fGaleri").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)fotoAl(f)};
+  $("fotoSil").onclick=()=>{isNo++;foto=null;d().eskiFoto=null;d().fm="";fotoCiz();fmCiz();$("fdurum").textContent=""};
+  $("vazgec").onclick=()=>{isNo++;foto=null;taslak[key]=yeniTaslak(t,kabinSec?{kabin:bul(kabinSec)?.etiket,kid:kabinSec}:null);formCiz();$("fdurum").textContent="";$("mesaj").textContent="";$("formD").close()};
+  $("form").onsubmit=kaydet;$("ara").oninput=e=>{ara=kucuk(e.target.value);listeCiz()};
+  $("liste").onclick=listeTik;$("liste").addEventListener("toggle",e=>{const i=e.target.dataset.ac;if(i)e.target.open?acik.add(i):acik.delete(i)},true);$("csv").onclick=csv;
+  
+  formCiz();listeGetir();if(yeniAc){yeniAc=false;$("formD").showModal()}
+}
+function satirlar(){
+  $("satirlar").innerHTML=taslak[key].rows.map((r,i)=>r.sabit&&rol()==="role"&&secmeli("role",i)?`<label class="al" for="sec_${i}"><span>${h(r.ad)}</span><select id="sec_${i}"${r.suphe?' class="suphe"':""}>${secOpt(secGrup("role",i,taslak[key].rows[0].deger),r.deger,r.diger)}</select><input id="deger_${i}" maxlength="200" aria-label="${h(r.ad)}, elle" placeholder="Elle yazın" value="${h(r.deger)}"${r.diger?"":" hidden"} style="margin-top:6px"></label>`
+    :r.sabit?`<label class="al" for="deger_${i}"><span>${h(r.ad)}${r.birim?` <small>${h(r.birim)}</small>`:""}</span><input id="deger_${i}" maxlength="200" value="${h(r.deger)}"${r.suphe?' class="suphe"':""}></label>`
+    :`<div class="sat">${["ad","deger","birim"].map((f,j)=>`<input id="${f}_${i}" maxlength="200" aria-label="${["Alan","Değer","Birim"][j]} ${i+1}" placeholder="${["Alan adı","Değer","Birim"][j]}" value="${h(r[f])}"${r.suphe&&f==="deger"?' class="suphe"':""}>`).join("")}<button type="button" data-i="${i}" aria-label="Satır ${i+1} sil">×</button></div>`).join("");
+}
+const hAd=x=>x.filter(Boolean).join(" ");
+function hucreCiz(){
+  const d=taslak[key],k=d.kid&&bul(d.kid),l=k?[...new Set(k.hucreler.map(hAd))]:[];if(d.hucre&&!l.includes(d.hucre))l.unshift(d.hucre);
+  $("hucreKutu").hidden=!l.length||(rol()==="redresor"&&!d.hucre);$("hucre").innerHTML='<option value="">Seçilmedi</option>'+l.map(x=>`<option${x===d.hucre?" selected":""}>${h(x)}</option>`).join("");
+  $("kabinNot").hidden=!d.kabin.trim()||!!d.kid||!kabinler[key.split("-").slice(0,2).join("-")];
+}
+function kabinCiz(){const k0=kabinSec&&bul(kabinSec),d0=taslak[key];if(k0&&!d0.id)$("fbas").textContent=k0.ad+": "+TUR[rol()].toLocaleLowerCase("tr")+" "+ISLEM[sekme].toLocaleLowerCase("tr");$("kabin").value=taslak[key].kabin;hucreCiz()}
+function dtCiz(){const d=taslak[key];$("dKutu").hidden=key.startsWith("depo-")||d.islem!=="demontaj";$("dTar").max=gun(Date.now());$("dTar").value=d.dt||""}
+function fmCiz(){const d=taslak[key];$("fmetin").value=d.fm||"";$("fmKutu").hidden=!d.fm&&!foto&&!d.eskiFoto}
+function fotoCiz(){
+  const e=taslak[key].eskiFoto,u=foto?.url||urller[e]?.u||"";$("onizle").hidden=!u;if(u)$("onizle").firstElementChild.src=u;
+}
+function formCiz(){
+  const d=taslak[key];$("cihaz").value=d.cihaz;$("islemKutu").hidden=!d.id||key.startsWith("depo-");if(!d.id)d.islem=sekme;dtCiz();$("not").value=d.not;fmCiz();for(const x of["montaj","demontaj"])$("i_"+x).checked=(d.islem||"montaj")===x;kabinCiz();satirlar();fotoCiz();
+  $("fbas").textContent=d.id?"Kaydı düzelt":"Yeni kayıt"+(key.startsWith("depo-")?"":": "+ISLEM[sekme].toLocaleLowerCase("tr"));kabinCiz();$("kaydet").textContent=d.id?"Değişikliği kaydet":"Kaydet";yetki();
+}
+function yetki(){if(V==="tur")$("kaydet").disabled=!oturum}
+async function kucult(f){ // WebP aynı netlikte daha az yer tutar; yazamayan tarayıcıda (iPhone) JPEG
+  try{const b=await createImageBitmap(f),yap=(m,t,q)=>{const k=Math.min(1,m/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,t,q))};
+    let o=await yap(1600,"image/webp",.7);if(o?.type!=="image/webp")o=await yap(1400,"image/jpeg",.7);b.close();return o||f}catch{return f}
+}
+/* Fotoğraftan okuma: Tesseract tarayıcının içinde çalışır, fotoğraf başka bir yapay zekâ hizmetine gönderilmez. */
+let okuyucu=null;
+function okuyucuAl(){
+  return okuyucu??=(async()=>{
+    if(!window.Tesseract)await new Promise((r,x)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/tesseract.min.js";e.onload=r;e.onerror=x;document.head.append(e)});
+    const w=await Tesseract.createWorker(["eng","tur"],1);await w.setParameters({tessedit_pageseg_mode:"6",preserve_interword_spaces:"1"});return w})().catch(e=>{okuyucu=null;throw e});
+}
+/* Röle etiketi: alan adı, birim, aranan desenler, düzeltme */
+const rakam=s=>s.replace(/§/g,"5").replace(/\s+/g,""),ct=s=>{s=rakam(s);return/^[14]\/[568]$/.test(s)?"1/5":s};
+const ETIKET=[
+["Marka","",[/(schne[il]der)/i,/\b(ABB|SIEMENS|THYTRONIC|MICOM|ALSTOM|AREVA|EATON|ARCTEQ|ENTES|MITSUBISHI|LEGRAND|SEPAM|TESCOM|MAKELSAN|INFORM|BENNING|AEG)\b/i],markaAd],
+["Tip","",[/Type\s*[:;.]?\s*([A-Z0-9]{3,8}-[A-Z0-9]{3,12}(?: [A-Z0-9]{3,8})?)/,/(?:^|[^\p{L}])(?:Type|Model[iı]?|T[iı]p[iı]?|MLFB)(?:\s*(?:No|Kodu))?\s*[:;.]?\s*((?=[A-Z0-9 ./-]*\d)[A-Z0-9][A-Z0-9./-]{1,29}(?: [A-Z0-9./-]*\d[A-Z0-9./-]*)?)/imu,/\b(RE[XFTM]\d{3}[A-Z0-9-]*|7S[A-Z]\d{2}[A-Z0-9-]*|NA0?11[A-Z0-9-]*|P1\d{2}[A-Z0-9-]*)\b/],s=>s.replace(/ /g,"")],
+["Seri no","",[/S\/?N\s*[:;.]?\s*([A-Z0-9]{8,20})/,/\b(ME\d{5}[A-Z]\d{7})\b/,/(?:S\/?N|Ser[iı]al(?:\s*(?:No|Number|Nr))?|Ser[iı]\s*(?:No|Numaras[iı]))\s*[:;.#]*\s*((?=[A-Z0-9/-]*\d)[A-Z0-9][A-Z0-9/-]{3,24})/i],s=>s],
+["Ürün kodu","",[/\b(REL\d{5})\b/],s=>s],
+["VID","",[/\bV[I1l]?D\s*[:;.]?\s*([A-Z0-9]{3,8}-\d{6,12})/i],s=>s.toUpperCase()],
+["MAC","",[/MAC\s*[:;.]?\s*\(?([0-9A-F]{12})\b/],s=>s],
+["Üretim tarihi","",[/Date\s*[:;.]?\s*(\d{1,2}[./]\d{1,2}[./]20\d\d)/i,/(?:Date|Tar[iı]h[iı]?|Mfg|Manufactured|[İIiı]malat|[ÜU]ret[iı]m(?!\s*yer))[^\d\n]{0,14}(\d{1,2}[./-]\d{1,2}[./-]\d{4}|\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-](?:19|20)\d\d|(?:19|20)\d\d(?:[./-]\d{1,2})?)/i],s=>s],
+["Üretim yeri","",[/Made [il1]n ([A-Z][a-zA-Z]{2,14})/i],s=>s.replace(/l(?=a$)/,"i").replace(/Indla/,"India")],
+["Un","V",[/\bUn\s*[:;.]?\s*([\d§]+(?:\s*\/\s*[\d§]+)?)\s*V/],rakam],
+["fn","Hz",[/\bfn\s*[:;.]?\s*([\d§]+(?:\s*\/\s*[\d§]+)?)\s*Hz/i],rakam],
+["In","A",[/\b[Il1]n[t]?\s*[:;.]?\s*['‘]?([\d§]+(?:\s*\/\s*[\d§]+)?)\s*A\b/],ct],
+["Io1","A",[/\b[Il1][o0][1lItf]\s*[:;.]?\s*['‘]?([\d§]+(?:\s*\/\s*[\d§]+)?)\s*A\b/],ct],
+["P","W",[/\bP\s*[:;.]\s*([\d§]+)\s*W/],rakam],
+["Uaux","Vdc",[/\bU[anu]ux\s*[:;.]?\s*([\d§]+(?:\s*[-–—~ ]\s*[\d§]+)?)\s*V/i],s=>s.replace(/§/g,"5").trim().replace(/\s*[-–—~ ]\s*/,"-")]];
+function markaAd(s){return/schne/i.test(s)?"Schneider Electric":/^(abb|aeg)$/i.test(s)?s.toUpperCase():/^micom$/i.test(s)?"MiCOM":s[0].toUpperCase()+s.slice(1).toLowerCase()}
+// Etikette marka yazısı okunamazsa model kodundan çıkarılır
+const markaModelden=m=>/^P3[A-Z]\d{2}-/.test(m)?"Schneider Electric":/^RE[XFTM]\d{3}/i.test(m)?"ABB":/^7S[A-Z]\d{2}/i.test(m)?"Siemens":/^NA0?11/i.test(m)?"Thytronic":"";
+const GER="([\\d§]+(?:[.,]\\d+)?(?:\\s*[-–—~/…]+\\s*[\\d§]+)?)\\s*(V\\s*(?:AC\\s*\\/\\s*DC|[ad]c)?)(?![\\p{L}])";
+const GERAD={role:["(?:U|V)\\s*(?:aux|h|supply)","aux[a-zı. ]*","power supply","(?:yard[ıi]mc[ıi]|besleme|[çc]al[ıi][şs]ma)[^\\d\\n]{0,20}"],redresor:["[çc]al[ıi][şs]t[ıi]rma[^\\d\\n]{0,20}","(?:[çc][ıi]k[ıi][şs]|output|dc)[^\\d\\n]{0,20}","(?:nominal|anma)?\\s*(?:gerilim[iı]?|voltage)","(?:U|V)\\s*(?:aux|out|n|dc)"]};
+// Okunan her şeyden yalnız formdaki beş alanı seçer
+function besAlan(son,t){
+  const A=ALANLAR[t],b=ad=>son.deger.find(x=>x.ad===ad),ek=etiketBul(son.metin),o=[],koy=(i,x,sup)=>{if(x)o.push({ad:A[i],birim:"",deger:x,suphe:!!sup})};
+  const sec=(ad)=>b(ad)?[b(ad).deger,b(ad).suphe]:[ek[ad],true],model=sec("Tip"),marka=sec("Marka");
+  if(!marka[0]&&model[0])marka[0]=(t==="role"&&modelMarka(model[0]))||markaModelden(model[0]);if(t==="role")marka[0]=markaDuzelt(marka[0]);koy(0,marka[0],marka[1]&&!b("Marka"));koy(1,...model);koy(2,...sec("Seri no"));koy(3,...sec("Üretim tarihi"));
+  let g=null,gs=true;if(t==="role"&&b("Uaux")){g=b("Uaux").deger+" Vdc";gs=b("Uaux").suphe}
+  for(const p of g?[]:GERAD[t]){const m=new RegExp("(?:^|[^\\p{L}])"+p+"\\s*[:;.=]*\\s*"+GER,"imu").exec(son.metin);if(m){g=m[1].replace(/§/g,"5").replace(/\s+/g,"")+" "+m[2].trim();break}}
+  koy(4,g,gs);return o;
+}
+const etiketBul=t=>{const o={};for(const[a,,d,f]of ETIKET)for(const x of d){const m=x.exec(t);if(m){o[a]=f(m[1]);break}}return o};
+function cevirKes(m,aci,kutu,en){ // m: resim, kutu: dönmüş resimde 0-1 oranlı alan
+  const yan=aci%180!==0,W=yan?m.height:m.width,H=yan?m.width:m.height,[x0,y0,x1,y1]=kutu,k=Math.min(2.5,en/((x1-x0)*W)),c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round((x1-x0)*W*k));c.height=Math.max(1,Math.round((y1-y0)*H*k));const x=c.getContext("2d");
+  x.scale(k,k);x.translate(W/2-x0*W,H/2-y0*H);x.rotate(aci*Math.PI/180);x.drawImage(m,-m.width/2,-m.height/2);return c;
+}
+const kelimeler=l=>l.words.filter(z=>z.confidence>45&&/[\p{L}\d]/u.test(z.text));
+// Sayfadaki güvenilir satırları sırayla yazıya çevirir, gürültüyü ayıklar
+function duzMetin(data){
+  const o=[];for(const b of data.blocks||[])for(const p of b.paragraphs)for(const l of p.lines){
+    const k=kelimeler(l),t=k.map(z=>z.text).join(" ").replace(/§/g,"5").replace(/^[^\p{L}\d(+-]+|[|_~]+/gu,"").trim(),n=(t.match(/[\p{L}\d]/gu)||[]).length;
+    if(n>=3||(n&&/\d/.test(t)&&k.some(z=>z.confidence>75)))o.push(t)}
+  return o;
+}
+const ortak=(a,b)=>{const g=x=>new Set(Array.from({length:Math.max(0,x.length-1)},(_,i)=>x.slice(i,i+2))),A=g(a),B=g(b);let n=0;for(const x of A)if(B.has(x))n++;return n/Math.max(1,Math.min(A.size,B.size))};
+const puan=data=>(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).flatMap(l=>l.words).filter(z=>z.confidence>70&&/^[\p{L}\d][\p{L}\d.,:/%-]+$/u.test(z.text)).reduce((t,z)=>t+z.text.length,0);
+async function fotoOkuTam(w,f,etiketli,gec,adim){
+  const m=await createImageBitmap(f),cik={text:true,blocks:true};let iyi=null;
+  await w.setParameters({tessedit_pageseg_mode:"6"});
+  for(const a of[0,270,90,180]){
+    if(gec())return null;adim();const c=cevirKes(m,a,[0,0,1,1],1600*(((a%180?m.height:m.width))/Math.max(m.width,m.height)));
+    const{data}=await w.recognize(c,{},cik),o=etiketli?etiketBul(data.text):{},n=Object.keys(o).length,sc=puan(data)+n*40;
+    if(!iyi||sc>iyi.sc){const l=(data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).filter(l=>Object.keys(etiketBul(l.text)).length).flatMap(l=>l.words).filter(z=>z.confidence>40&&/[A-Za-z0-9]{2}/.test(z.text)).map(z=>z.bbox);
+      iyi={sc,n,a,o,k:n>=3&&l.length?[Math.min(...l.map(b=>b.x0))/c.width-.04,Math.min(...l.map(b=>b.y0))/c.height-.03,Math.max(...l.map(b=>b.x1))/c.width+.04,Math.max(...l.map(b=>b.y1))/c.height+.03].map(v=>Math.max(0,Math.min(1,v))):[0,0,1,1]}}
+    if(n>=5)break;
+  }
+  const etiket=iyi.n>=3,oy={},say=o=>{for(const a in o){oy[a]??={};oy[a][o[a]]=(oy[a][o[a]]||0)+1}};let metin=[],enIyi=-1;say(iyi.o);
+  const dene=async(c,psm)=>{adim();await w.setParameters({tessedit_pageseg_mode:psm});const{data}=await w.recognize(c,{},cik);if(etiket)say(etiketBul(data.text.replace(/\n+/g,"\n")));const p=puan(data);if((!etiket||psm==="6")&&p>enIyi){enIyi=p;metin=duzMetin(data)}return data};
+  let deger=null;
+  if(etiket){
+    for(const[en,psm]of[[2000,"6"],[2000,"3"],[1500,"6"],[1500,"11"],[2400,"6"]]){if(gec())return null;await dene(cevirKes(m,iyi.a,iyi.k,en),psm)}
+    
+    deger=ETIKET.filter(e=>oy[e[0]]).map(([ad,birim])=>{const s=Object.entries(oy[ad]).sort((x,y)=>y[1]-x[1]);return{ad,birim,deger:s[0][0],suphe:ad!=="Marka"&&(s[0][1]<2||(s[1]&&s[0][1]<s[1][1]*3))}});
+    // Kırpılan alanın çevresindeki satırlar da (ör. bobin gerilimi) metne eklenir
+    {const[x0,y0,x1,y1]=iyi.k,gx=Math.max((x1-x0)*.25,.35),gy=Math.max((y1-y0)*.9,.6);if(gec())return null;adim();await w.setParameters({tessedit_pageseg_mode:"6"});const{data}=await w.recognize(cevirKes(m,iyi.a,[Math.max(0,x0-gx),Math.max(0,y0-gy),Math.min(1,x1+gx),Math.min(1,y1+gy)],2000),{},cik),var1=metin.map(slug);
+      for(const l of duzMetin(data)){const q=slug(l);if(q.length>=6&&!var1.some(v=>v.includes(q)||q.includes(v)||ortak(v,q)>.6))metin.push(l)}}
+    // Yazı kutusunda da oylamayla kesinleşen değerler geçsin
+    metin=metin.map(t=>{for(const[ad,,ds,f]of ETIKET){const v=deger.find(x=>x.ad===ad)?.deger;if(!v||ad==="Marka")continue;for(const x of ds){const m2=x.exec(t);if(m2){if(f(m2[1])!==v||/[^\w./-]/.test(m2[1]))t=t.replace(m2[1],v);break}}}return t});
+  }else{
+    const duz=cevirKes(m,iyi.a,[0,0,1,1],1800);if(gec())return null;const n=await dene(await netlestir(duz),"6");if(gec())return null;await dene(duz,"3");deger=ayikla(n.text||"");
+  }
+  await w.setParameters({tessedit_pageseg_mode:"6"});
+  return{deger,metin:metin.join("\n").slice(0,10000)};
+}
+async function netlestir(b){
+  const m=await createImageBitmap(b),k=Math.max(1,Math.min(3,1800/Math.max(m.width,m.height))),c=document.createElement("canvas");c.width=Math.round(m.width*k);c.height=Math.round(m.height*k);
+  const x=c.getContext("2d");x.drawImage(m,0,0,c.width,c.height);const d=x.getImageData(0,0,c.width,c.height),p=d.data,g=new Uint32Array(256);let t=0;
+  for(let i=0;i<p.length;i+=4){const y=(p[i]*77+p[i+1]*151+p[i+2]*28)>>8;p[i]=y;g[y]++;t+=y}
+  const n=p.length/4,kes=n*.02;let a=0,z=255,q=0;while(a<254&&(q+=g[a])<kes)a++;q=0;while(z>a+1&&(q+=g[z])<kes)z--;
+  const ters=t/n<110;/* koyu ekranda açık yazı */
+  for(let i=0;i<p.length;i+=4){let y=Math.max(0,Math.min(255,(p[i]-a)*255/(z-a)));if(ters)y=255-y;p[i]=p[i+1]=p[i+2]=y}
+  x.putImageData(d,0,0);return c;
+}
+function ayikla(metin){
+  const B="kVAr|MVAr|VAr|kVA|MVA|kWh|MWh|kW|MW|kV|mV|mA|kA|mΩ|kΩ|Ω|Hz|Ah|ms|sn|dk|°C|VA|VDC|VAC|V|A|W|C|s|%",say="[-+−]?\\d+(?:[.,]\\d+)*",son=`(${say})\\s*(${B})?[\\s.|]*$`;
+  const tam=new RegExp("^(.*?\\p{L}.*?)[\\s:=|.]*[\\s:=|]"+son,"iu"),yal=new RegExp("^[\\s|]*"+son,"iu"),o=[];let onc="";
+  for(let l of metin.split("\n")){l=l.trim().replace(/(\d\s*)[*º°"']\s?C\b/,"$1°C");if(!l)continue;const m=tam.exec(l),y=yal.exec(l);
+    if(y&&onc){o.push({ad:onc,deger:y[1].replace("−","-"),birim:y[2]||""});onc=""}
+    else if(m&&!y){o.push({net:/[:=]/.test(l),ad:m[1].replace(/[\s:=|._—–-]+$/,"").replace(/^[^\p{L}\d]+/u,"").replace(/\s+/g," "),deger:m[2].replace("−","-"),birim:m[3]||""});onc=""}
+    else onc=/\p{L}{2}/u.test(l)&&!/\d/.test(l)?l.replace(/[\s:=|]+$/,"").replace(/\s+/g," "):""}
+  return o.filter(x=>x.ad&&x.ad.length<=60&&(x.ad.match(/\p{L}/gu)||[]).length>=2&&(x.birim||x.net)).slice(0,60);
+}
+async function fotoAl(f){
+  const no=++isNo,k=key,gec=()=>no!==isNo||k!==key,de=(t,x)=>{if(!gec()){$("fdurum").textContent=t;$("fdurum").className=x?"hata":""}};
+  taslak[k].fm="";de("Fotoğraf hazırlanıyor.");const b=await kucult(f);if(gec())return;
+  foto={blob:b,url:URL.createObjectURL(b)};fotoCiz();fmCiz();
+  de("Değerler fotoğraftan okunuyor. İlk kullanımda okuma dosyaları indiği için biraz sürebilir.");
+  try{
+    const w=await okuyucuAl();if(gec())return;let tur=0;
+    const son=await fotoOkuTam(w,f,true,gec,()=>de(`Fotoğraf okunuyor, adım ${++tur}. Bir dakika kadar sürebilir.`));if(gec()||!son)return;const bulunan=besAlan(son,rol());
+    const d=taslak[k];let n=0,atla=0;
+    for(const x of bulunan){
+      const a=slug(x.ad),r=d.rows.find(r=>slug(r.ad)===a);
+      if(r){if(r.deger&&r.deger!==x.deger){atla++;continue}r.deger=x.deger;r.birim=r.birim||x.birim;r.suphe=x.suphe}else d.rows.push({ad:x.ad,deger:x.deger,birim:x.birim,suphe:x.suphe});n++}
+    d.rows=d.rows.filter(r=>r.sabit||r.ad||r.deger);if(!d.rows.length)d.rows=[bosSat()];satirlar();d.fm=son.metin;fmCiz();
+    de(n||son.metin?`${n?n+" alan dolduruldu":"Alanlara uyan bir değer bulunamadı"}. Boş kalanları elle yazın; okunan yazının tamamı aşağıda. Okuma hatalı olabilir; kaydetmeden önce her değeri fotoğrafla karşılaştırın.${d.rows.some(r=>r.suphe)?" Kırmızı çerçeveli değerler kesin okunamadı.":""}${atla?` Dolu olan ${atla} değer değiştirilmedi.`:""}`:"Okunabilen bir yazı bulunamadı. Daha yakından, parlamasız bir fotoğraf deneyin ya da değerleri elle girin. Fotoğraf yine de kayda eklenir.",!n&&!son.metin);
+  }catch{de("Fotoğraf okunamadı. Değerleri elle girin; fotoğraf yine de kayda eklenir.",true)}
+}
+async function kaydet(e){
+  e.preventDefault();const k=key,d=taslak[k],m=(t,x)=>{if(k===key){$("mesaj").textContent=t;$("mesaj").className=x?"hata":""}};
+  if(!oturum||$("kaydet").disabled)return;
+  const rows=d.rows.filter(r=>r.deger.trim()).map(r=>({ad:r.ad.trim(),deger:r.deger.trim(),birim:r.birim.trim()}));
+  if(rows.some(r=>!r.ad))return m("Değer girdiğiniz her satıra alan adını da yazın.",1);
+  const sok=!k.startsWith("depo-")&&d.islem==="demontaj",th=sok&&tarihHata(d.dt);if(th)return m(th,1);
+  if(!rows.length&&!foto&&!d.eskiFoto)return m("En az bir değer girin ya da fotoğraf ekleyin.",1);
+  $("kaydet").disabled=true;m("Kaydediliyor.");const f=foto;let fid=d.eskiFoto||null,fh=false;
+  if(f)try{if(!f.id){const yol=k+"/"+crypto.randomUUID()+"."+({"image/png":"png","image/webp":"webp"}[f.blob.type]||"jpg"),{error}=await sb.storage.from("fotograflar").upload(yol,f.blob,{contentType:f.blob.type||"image/jpeg"});if(error)throw error;f.id=yol}fid=f.id}catch{fh=true}
+  if(fh){m("Fotoğraf saklanamadığı için kayıt yapılmadı; yazdıklarınız duruyor. Bağlantınızı kontrol edip yeniden Kaydet deyin ya da fotoğrafı kaldırıp öyle kaydedin.",1);yetki();return}
+  const eski=d.id&&d.eski,kb=d.kid&&bul(d.kid),ez=eski?.demontaj_zaman,dz=sok?(ez&&gun(ez)===d.dt?ez:gunTs(d.dt)):null,o={demontaj_zaman:dz===null?null:new Date(dz).toISOString(),foto_metin:(d.fm||"").trim(),islem:k.startsWith("depo-")?"":d.islem||"montaj",kabin_id:d.kid,kabin:(kb?kb.ad:d.kabin.trim()),hucre:d.hucre,cihaz:d.cihaz.trim(),not:d.not.trim(),degerler:rows,foto:fid};
+  try{
+    const t=sb.from("kayitlar"),q=eski?t.update(o).eq("id",d.id):t.upsert({...o,id:d.yid||=crypto.randomUUID(),key:k,kisi_ad:ad});
+    const{data,error}=await q.select().maybeSingle();if(error)throw error;
+    if(!data){m("Bu kayıt başka biri tarafından silinmiş. Vazgeç deyip yeni kayıt olarak girin.",1);yetki();return}
+    if(eski?.foto&&eski.foto!==fid)fotoTemizle(eski.foto);
+    taslak[k]=yeniTaslak(k.split("-")[2],{kabin:d.kabin,kid:d.kid});if(k===key){if(foto===f)foto=null;isNo++;formCiz();$("fdurum").textContent=""}
+    m((eski?"Değişiklik kaydedildi: ":"Kaydedildi: ")+zaman(Date.parse(data.duzeltme||data.zaman))+(fh?". Fotoğraf yüklenemedi, yalnız değerler kaydedildi.":""),fh);const e2=dz!==null&&Math.abs(Date.parse(data.demontaj_zaman)-dz)>2000;if(e2)m(ESKI2,1);if(k===key){const b=$("bilgi");b.textContent=$("mesaj").textContent;b.hidden=false;b.className="bilgi"+(fh||e2?" hata":"");setTimeout(()=>{if(b.isConnected)b.hidden=true},8000);$("formD").close();if(o.islem&&o.islem!==sekme)sekmeAc(o.islem)}yenile();
+  }catch(x){m(eskiVt(x)||"Kaydedilemedi. Bağlantınızı kontrol edip yeniden deneyin; yazdıklarınız duruyor.",1)}
+  yetki();
+}
+const cevir=r=>({...r,zaman:Date.parse(r.zaman),duzeltme:r.duzeltme?Date.parse(r.duzeltme):null,demontaj_zaman:r.demontaj_zaman?Date.parse(r.demontaj_zaman):null});
+async function listeGetir(){
+  if(V!=="tur"||!oturum)return;const k=key,no=++listeNo;
+  const ks=kabinSec;let sq=sb.from("kayitlar").select().eq("key",k);if(ks)sq=sq.eq("kabin_id",ks);const{data,error}=await sq.order("zaman",{ascending:false}).limit(LIM);
+  if(k!==key||ks!==kabinSec||no!==listeNo||V!=="tur")return;
+  if(error){if(!liste)$("liste").innerHTML='<li class="hata">Kayıtlara ulaşılamıyor. İnternet bağlantınızı kontrol edin.</li>';return}
+  const eski=liste&&new Set(liste.map(r=>r.id));liste=data.map(cevir);await imzala(liste);if(k!==key||no!==listeNo)return;
+  listeCiz(eski?liste.filter(r=>!eski.has(r.id)).map(r=>r.id):[]);
+}
+async function imzala(l){
+  const y=[...new Set(l.map(r=>r.foto).filter(f=>f&&!(urller[f]?.t>Date.now())))];
+  for(let i=0;i<y.length;i+=100)try{const{data}=await sb.storage.from("fotograflar").createSignedUrls(y.slice(i,i+100),43200);for(const x of data||[])if(x.signedUrl)urller[x.path]={u:x.signedUrl,t:Date.now()+396e5}}catch{}
+}
+async function anaGetir(){
+  const no=++sonNo,[a,b]=await Promise.all([sb.from("kayitlar").select("id,key,kabin,kabin_id,hucre,cihaz,zaman,islem").order("zaman",{ascending:false}).limit(8),sb.from("sayimlar").select()]);
+  if(no!==sonNo||!oturum)return;
+  if(a.error||b.error){durum("Verilere ulaşılamıyor");if(/relation|schema cache|PGRST205|42P01/.test(JSON.stringify(a.error||b.error)))uyari("Veritabanı tabloları bulunamadı. kurulum.sql dosyasını Supabase SQL Editor içinde çalıştırın.");return}
+  son=a.data.map(cevir);sayim=b.data;
+  if(V==="ana")anaDoldur();else if(V==="depo")depoSayfa();else document.querySelectorAll("[data-sayi]").forEach(e=>e.textContent=sayi(e.dataset.sayi)),document.querySelectorAll("[data-say]").forEach(e=>e.textContent=sayiY(sayi(e.dataset.say)));
+}
+let bekle;const yenile=()=>{clearTimeout(bekle);bekle=setTimeout(()=>{anaGetir();listeGetir();secimSay();hGetir();ilceKayit()},150)};
+const D=r=>Array.isArray(r.degerler)?r.degerler:[];
+function sekmeAc(s){if(s!==sekme)location.hash=key+(kabinSec?"-"+kabinSec:"")+"-"+s}
+function suz(){return(liste||[]).filter(r=>(depoda(r)||drm(r)===sekme)&&(!ara||kucuk([r.foto_metin,r.kabin,r.hucre,r.cihaz,r.not,zaman(r.zaman),r.kisi_ad,...D(r).flatMap(x=>[x.ad,x.deger,x.birim])].join(" ")).includes(ara)))}
+const acik=new Set;
+function listeCiz(yeni=[]){
+  if(!liste||V!=="tur")return;const l=suz();for(const b of $("sekmeler").children){const s=b.dataset.s;b.textContent=(s==="montaj"?"Montaj":"Demontaj")+" ("+liste.filter(r=>drm(r)===s).length+")";b.setAttribute("aria-pressed",s===sekme)}
+  const al=(r,n)=>D(r).find(x=>slug(x.ad)===n)?.deger,kisa=t=>`<p class="dim kucuk">${t}</p>`;
+  $("liste").innerHTML=l.map(r=>{const tip=cihazAdi(r),sn=al(r,"serino"),f=urller[r.foto];return`<li class="${yeni.includes(r.id)?"yeni":""}"><div class="ust"><h3>${h(tip||TUR[rol()])}</h3><span class="rozet ${drm(r)}">${DURUM[drm(r)]}</span></div>
+${sn?`<p>Seri no <b class="num">${h(sn)}</b></p>`:""}${r.kabin||r.hucre?`<p><b>${h(r.kabin)}</b>${r.hucre?"<br>"+h(r.hucre):""}</p>`:""}
+${kisa([zaman(r.zaman),h(r.kisi_ad)].filter(Boolean).join(", "))}${r.demontaj_zaman?kisa("Demontaj tarihi: <b>"+dTarih(r.demontaj_zaman)+"</b>"):""}
+<details data-ac="${h(r.id)}"${acik.has(r.id)?" open":""}><summary>Tüm bilgiler</summary>${D(r).length?`<dl>${D(r).map(x=>`<div><dt>${h(x.ad)}</dt><dd class="num">${h(x.deger)} <small>${h(x.birim)}</small></dd></div>`).join("")}</dl>`:""}${r.not?`<p class="not">${h(r.not)}</p>`:""}${f?`<span class="fx" style="margin-top:12px"><a href="${h(f.u)}" target="_blank" rel="noopener"><img src="${h(f.u)}" alt="Kayıt fotoğrafı" loading="lazy"></a>${fX("fkay",r.id)}</span>`:""}${r.foto_metin?`<h4>Fotoğraftaki yazılar</h4><p class="fyazi">${h(r.foto_metin)}</p>`:""}${r.duzeltme&&Math.abs(r.duzeltme-(r.demontaj_zaman||0))>2000?kisa("Son değişiklik: "+zaman(r.duzeltme)):""}<div class="alt"><button class="small" data-duz="${h(r.id)}">Düzelt</button>${drm(r)==="demontaj"?"":`<button class="small danger" data-sil="${h(r.id)}">Sil</button>`}</div></details>
+${drm(r)==="demontaj"?`<button class="small danger tam" data-sil="${h(r.id)}">Demontaj kaydını sil</button>`:`<button class="small tam" data-aktar="${h(r.id)}">${depoda(r)?"Kabine veya depoya aktar":"Demontaj et"}</button>`}</li>`}).join("")||`<li class="bosk">${ara?"Aramayla eşleşen kayıt yok.":key.startsWith("depo-")?"Depoda kayıt yok.":sekme==="demontaj"?"Burada demontaj kaydı yok.":"Burada montaj kaydı yok."}</li>`;
+  if(liste.length>=LIM)$("liste").insertAdjacentHTML("beforeend",`<li class="dim">En yeni ${LIM} kayıt gösteriliyor.</li>`);
+}
+async function listeTik(e){
+  const b=e.target.closest("button");if(!b)return;if(b.dataset.fkay){if(await kayitFotoSil(b,liste.find(x=>x.id===b.dataset.fkay)))yenile();return}const r=liste.find(x=>x.id===(b.dataset.duz||b.dataset.sil||b.dataset.aktar));if(!r)return;
+  if(b.dataset.aktar)return aktarAc(r);
+  if(b.dataset.duz){isNo++;foto=null;taslak[key]={dt:r.demontaj_zaman?gun(r.demontaj_zaman):"",fm:r.foto_metin||"",kabin:(r.kabin_id&&bul(r.kabin_id)?.etiket)||r.kabin||"",kid:r.kabin_id||null,hucre:r.hucre||"",islem:drm(r)==="demontaj"?"demontaj":"montaj",id:r.id,eski:r,eskiFoto:r.foto||null,cihaz:r.cihaz||"",not:r.not||"",rows:(()=>{const v=D(r).map(x=>({ad:String(x.ad??""),deger:String(x.deger??""),birim:String(x.birim??"")})),sb0=ALANLAR[rol()].map(ad=>{const i=v.findIndex(x=>ayniAlan(x.ad,ad)),x=i<0?null:v.splice(i,1)[0];return{ad,birim:"",deger:x?[x.deger,x.birim].filter(Boolean).join(" "):"",sabit:true}});return[...sb0,...v]})()};if(!taslak[key].rows.length)taslak[key].rows=[bosSat()];formCiz();$("mesaj").textContent="";$("fdurum").textContent="";$("formD").showModal();return}
+  if(!b.dataset.emin){const y=b.textContent;b.dataset.emin=1;b.textContent="Emin misiniz? Kalıcı olarak sil";setTimeout(()=>{if(b.isConnected&&!b.disabled){delete b.dataset.emin;b.textContent=y}},5000);return}
+  b.disabled=true;try{const{error}=await sb.from("kayitlar").delete().eq("id",r.id);if(error)throw error;fotoTemizle(r.foto);yenile();if(taslak[key]?.id===r.id){taslak[key]=yeniTaslak(rol());formCiz()}}catch{b.disabled=false;b.textContent="Silinemedi, yeniden dene"}
+}
+/* Kaydı depodan kabine, kabinden kabine ya da depoya taşıma */
+let ak=null;
+const yerYaz=(k,kabin,hucre)=>[yerAd(yer[k]||["?","?"]),kabin,hucre].filter(Boolean).join(", ");
+const aDepo=()=>$("aIl").value.startsWith("depo-"),aKey=()=>aDepo()?$("aIl").value:$("aIlce").value;
+const aSec=()=>kabinler[aKey()]?.find(x=>x.etiket===$("aKabin").value.trim());
+function aktarAc(r){
+  ak=r;const depo=r.key.startsWith("depo-"),t=r.key.split("-")[2];
+  $("aTarKutu").hidden=depo;$("aTar").value=$("aMTar").value="";$("aMTar").max=gun(Date.now());$("aMBugun").disabled=false;$("aTar").max=gun(Date.now());$("aBugun").disabled=false;$("aSoru").textContent=depo?"Cihaz nereye gidiyor?":"Sökülen cihaz nereye gidiyor?";$("aTamam").textContent=depo?"Aktar":"Demontaj et";$("aBas").textContent=TUR[t]+(depo?" aktar":" demontaj");
+  const sn=D(r).find(x=>slug(x.ad)==="serino")?.deger;$("aNe").textContent=[cihazAdi(r),sn&&"Seri no "+sn,"Şu an: "+yerYaz(r.key.split("-").slice(0,2).join("-"),r.kabin,r.hucre)].filter(Boolean).join(". ");
+  const ka=ILLER.filter(([il])=>yazar(slug(il))).map(([il])=>`<option value="${slug(il)}">${il}</option>`).join(""),bk=r.key.split("-").slice(0,2).join("-"),kd="depo-"+bk.split("-")[0],dg=ILLER.map(([il])=>"depo-"+slug(il)).filter(k=>k!==(depo?bk:kd)&&yazar(k)).map(k=>`<option value="${k}">${yer[k][0]}</option>`).join("");
+  $("aIl").innerHTML=(depo?'<option value="">Seçin</option><optgroup label="Kabine">':`<option value="${kd}">${yer[kd][0]}</option><optgroup label="Başka kabine">`)+ka+"</optgroup>"+(dg?'<optgroup label="Başka ilin deposuna">'+dg+"</optgroup>":"")+(depo?"":'<option value="yok">Hiçbiri, yalnız demontaj olarak işaretle</option>');
+  $("aMesaj").textContent="";$("aForm").querySelectorAll("select,input").forEach(e=>e.disabled=false);$("aTamam").hidden=false;$("aTamam").disabled=false;$("aKapat").textContent="Vazgeç";
+  aIlDegis();$("aktar").showModal();
+}
+function aIlDegis(){
+  const v=$("aIl").value,il=ILLER.find(x=>slug(x[0])===v);$("aYer").hidden=!il;$("aMTarKutu").hidden=!il;$("aYer").style.display=il?"grid":"none";
+  $("aIlce").innerHTML='<option value="">İlçe seçin</option>'+(il?il[1].map(c=>`<option value="${v}-${slug(c)}">${c}</option>`).join(""):"");aIlceDegis();
+}
+function aIlceDegis(){
+  $("aKabin").value="";$("aSecenek").innerHTML="";aHucreCiz();const k=$("aIlce").value;$("aKabin").disabled=!k;if(!k)return;
+  kabinGetir(k).then(l=>{if($("aIlce").value===k)$("aSecenek").innerHTML=l.map(x=>`<option value="${h(x.etiket)}">`).join("")}).catch(()=>{$("aMesaj").textContent="Kabin listesi açılamadı. Bağlantınızı kontrol edin."});
+}
+function aHucreCiz(){
+  const x=aSec(),l=x?[...new Set(x.hucreler.map(hAd))].filter(Boolean):[];$("aHucreKutu").hidden=!l.length;
+  $("aHucre").innerHTML='<option value="">Hücre seçin</option>'+l.map(a=>`<option>${h(a)}</option>`).join("");
+  $("aNot").hidden=!$("aKabin").value.trim()||!!x||!kabinler[aKey()];
+}
+$("aMBugun").onclick=()=>$("aMTar").value=gun(Date.now());$("aBugun").onclick=()=>$("aTar").value=gun(Date.now());$("aIl").onchange=aIlDegis;$("aIlce").onchange=aIlceDegis;$("aKabin").oninput=aHucreCiz;$("aKapat").onclick=()=>$("aktar").close();
+$("aForm").onsubmit=async e=>{
+  e.preventDefault();const m=(t,x)=>{$("aMesaj").textContent=t;$("aMesaj").className=x?"hata":""},r=ak,depo=aDepo(),hk=aKey(),t=r.key.split("-")[2];
+  const bu0=depoda(r),dt=$("aTar").value,th=!bu0&&tarihHata(dt);if(th)return m(th,1);
+  const mt=$("aMTarKutu").hidden?"":$("aMTar").value,mh=mt&&(tarihHata(mt,"Montaj")||(!bu0&&mt<dt?"Montaj tarihi demontaj tarihinden önce olamaz.":null));if(mh)return m(mh,1);
+  if(!$("aIl").value)return m("Nereye aktarılacağını seçin.",1);if(!hk&&$("aIl").value!=="yok")return m("İlçeyi seçin.",1);
+  const x=depo?null:aSec(),kabin=depo?"":x?x.ad:$("aKabin").value.trim(),hucre=depo||$("aHucreKutu").hidden?"":$("aHucre").value;
+  if(!depo&&$("aIl").value!=="yok"&&!kabin)return m("Kabini seçin.",1);
+  if(t==="role"&&!$("aHucreKutu").hidden&&!depo&&!hucre)return m("Rölenin takıldığı hücreyi seçin.",1);
+  const yk=hk+"-"+t,yalniz=$("aIl").value==="yok",bura=depoda(r);if(!depo&&!yalniz&&yk===r.key&&(x?.id||null)===(r.kabin_id||null)&&kabin===(r.kabin||"")&&hucre===(r.hucre||""))return m("Cihaz zaten burada.",1);
+  const ek=`${zaman(Date.now())} ${bura?depo?"Taşındı":"Montaj":"Demontaj ("+dt.split("-").reverse().join(".")+")"}: ${yerYaz(r.key.split("-").slice(0,2).join("-"),r.kabin,r.hucre)}${yalniz?"":" > "+yerYaz(hk,kabin,hucre)}${ad?" ("+ad+")":""}`,nt=((r.not?r.not+"\n":"")+ek).slice(-4000);
+  const hedef={key:yk,kabin_id:x?.id||null,kabin,hucre,islem:depo?"":"montaj",not:nt,degerler:mtYaz(D(r),mt)},T=()=>sb.from("kayitlar");
+  $("aTamam").disabled=true;m("Kaydediliyor.");
+  try{
+    // Depodan çıkışta kayıt taşınır. Kabinden sökmede eski kayıt "demontaj" olarak kalır, cihaz yeni yerinde yeni kayıtla sürer.
+    let q=T().update(bura?hedef:{islem:"demontaj",demontaj_zaman:new Date(gunTs(dt)).toISOString(),not:nt}).eq("id",r.id).eq("key",r.key);if(!bura)q=q.neq("islem","demontaj");
+    const{data,error}=await q.select().maybeSingle();
+    if(error)throw error;if(!data){m("Bu kayıt bu sırada başka biri tarafından taşınmış veya silinmiş.",1);yenile();return}
+    if(!bura&&!yalniz){
+      const y={...hedef,id:crypto.randomUUID(),cihaz:r.cihaz,foto:r.foto||null,foto_metin:r.foto_metin||"",kisi_ad:ad},{error:h2}=await T().insert(y);
+      if(h2){const{error:h3}=await T().update({islem:"montaj",not:r.not||""}).eq("id",r.id);yenile();if(h3){m("Cihaz demontaj olarak işaretlendi ama yeni yerine kaydedilemedi. Yeni yerine elle kayıt girin.",1);return}throw h2}
+    }
+    if(taslak[key]?.id===r.id){taslak[key]=yeniTaslak(rol());formCiz()}
+    $("aMesaj").className="";$("aMesaj").innerHTML=yalniz?"Demontaj olarak işaretlendi.":`${bura?"Aktarıldı":"Demontaj kaydedildi. Yeni yeri"}: ${h(yerYaz(hk,kabin,hucre))}. <a href="#${yk}${x?"-"+x.id:""}${depo?"":"-montaj"}">Kayda git</a>`;
+    $("aForm").querySelectorAll("select,input").forEach(e=>e.disabled=true);if(!bura&&Math.abs(Date.parse(data.demontaj_zaman)-gunTs(dt))>2000)$("aMesaj").insertAdjacentHTML("beforeend",`<br><b class="hata">${ESKI2}</b>`);$("aBugun").disabled=$("aMBugun").disabled=true;$("aTamam").hidden=true;$("aKapat").textContent="Kapat";yenile();
+  }catch(e){$("aTamam").disabled=false;m(eskiVt(e)||"Aktarılamadı. Bağlantınızı kontrol edip yeniden deneyin.",1)}
+};
+/* Excel: tek kabin raporu (fotoğraflı) ve tüm istasyonlar listesi. Kitaplık yalnız düğmeye basınca yüklenir. */
+const XG=[["Hücre",[YAPI,"Marka","Model","Üretim yılı","Anma akımı"],"hucre"],["Akım trafosu",["Akım trafosu primer","Akım trafosu sekonder","Akım trafosu cinsi"],"hucre"],["Montaj edilen röle",[...ALANLAR.role,MT],"role"],["Demontaj edilen röle",[...ALANLAR.role,"Demontaj tarihi"],"dem"],["Kesici",ALANLAR.kesici,"kesici"]];
+const xBas=a=>a===YAPI?"Yapısı":a.replace(/^Akım trafosu (.)/,(_,c)=>c.toLocaleUpperCase("tr")).replace("Röle markası","Markası"),xGun=g=>{const[y,a,d]=g.split("-");return new Date(Date.UTC(+y,a-1,+d))};
+const xDeg=(r,a)=>{if(!r)return"";if(a==="Demontaj tarihi")return r.demontaj_zaman?xGun(gun(r.demontaj_zaman)):"";if(a===MT)return mtOku(r)?xGun(mtOku(r)):"";
+  const y=D(r).find(x=>ayniAlan(x.ad,a)),v=y?[y.deger,y.birim].filter(Boolean).join(" "):"";return/^\d{1,4}$/.test(v)&&/yılı|primer|sekonder/.test(a)?+v:v};
+const XS={ince:{style:"thin",color:{argb:"FF999999"}},mavi:{type:"pattern",pattern:"solid",fgColor:{argb:"FF123FE0"}},gri:{type:"pattern",pattern:"solid",fgColor:{argb:"FFE3E3E3"}}};XS.kut={left:XS.ince,right:XS.ince,top:XS.ince,bottom:XS.ince};
+const XF={n:{name:"Arial",size:10},b:{name:"Arial",size:10,bold:true},w:{name:"Arial",size:10,bold:true,color:{argb:"FFFFFFFF"}}},XA={l:{vertical:"middle",wrapText:true},c:{vertical:"middle",horizontal:"center",wrapText:true}};
+function xYaz(ws,r,c,v,o={}){const e=ws.getCell(r,c);if(v!==""&&v!=null)e.value=v;e.font=o.w?XF.w:o.b?XF.b:XF.n;e.alignment=o.c?XA.c:XA.l;if(o.f)e.fill=o.f;if(!o.k)e.border=XS.kut;if(v instanceof Date)e.numFmt="dd.mm.yyyy";return e}
+async function xKur(){
+  if(!window.ExcelJS)await new Promise((r,x)=>{const e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";e.onload=r;e.onerror=()=>{e.remove();x(Error("kitaplik"))};document.head.append(e)});
+  return new ExcelJS.Workbook();
+}
+const xSayfa=(wb,ad,yatay,don)=>wb.addWorksheet(ad,{pageSetup:{paperSize:9,orientation:yatay?"landscape":"portrait",fitToPage:true,fitToWidth:1,fitToHeight:0},headerFooter:{oddFooter:"&CSayfa &P / &N"},views:[{showGridLines:false,...don}]});
+function xTablo(wb,ad,bas,sat,gen,ust,xs){
+  const k=ust?2:1,ws=xSayfa(wb,ad,true,{state:"frozen",ySplit:k,xSplit:xs||0}),cizgi=sat.length<3000;
+  if(ust){let c=1;for(const[t,n]of ust){for(let i=0;i<n;i++)xYaz(ws,1,c+i,i?"":t,{w:1,c:1,f:XS.mavi});if(n>1)ws.mergeCells(1,c,1,c+n-1);c+=n}}
+  bas.forEach((b,i)=>{xYaz(ws,k,i+1,b,{c:1,...(ust?{b:1,f:XS.gri}:{w:1,f:XS.mavi})});ws.getColumn(i+1).width=gen[i]||14});ws.getRow(k).height=32;
+  sat.forEach((s,i)=>s.forEach((v,j)=>{if(cizgi)xYaz(ws,k+1+i,j+1,v);else if(v!==""&&v!=null)xYaz(ws,k+1+i,j+1,v,{k:1})}));
+  ws.autoFilter={from:{row:k,column:1},to:{row:Math.max(k+1,k+sat.length),column:bas.length}};ws.pageSetup.printTitlesRow=k+":"+k;return ws;
+}
+async function xIndir(wb,ad){const b=await wb.xlsx.writeBuffer(),a=document.createElement("a"),u=URL.createObjectURL(new Blob([b],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));a.href=u;a.download=ad.replace(/[^\p{L}\p{N}_-]+/gu,"_").replace(/^_+|_+$/g,"")+"_"+ters(gun(Date.now()),"-","-")+".xlsx";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4)}
+// Supabase bir seferde en çok 1000 satır verir; hepsi sayfa sayfa alınır
+async function xHepsi(q){const l=[];for(let i=0;;i+=1000){const{data,error}=await q().order("id").range(i,i+999);if(error)throw error;l.push(...data);if(data.length<1000)return l}}
+// Bir kabinin hücreleri: listedeki adlar ve kayıtlarda geçen adlar
+function xHucre(k,kay){
+  const m=new Map();for(const x of k.hucreler||[])if(hAd(x)&&!m.has(hAd(x)))m.set(hAd(x),{no:x.length>1?x[0]:"",ad:x.length>1?x.slice(1).filter(Boolean).join(" "):x[0]});
+  for(const r of kay)if(r.hucre&&!m.has(r.hucre))m.set(r.hucre,{no:"",ad:r.hucre});
+  return[...m].sort((a,b)=>a[0].localeCompare(b[0],"tr",{numeric:true})).map(([tam,x])=>{const l=kay.filter(r=>r.hucre===tam),t=(t,d)=>l.filter(r=>r.key.endsWith("-"+t)&&(r.islem==="demontaj")===!!d);
+    return{...x,tam,role:t("role").sort((a,b)=>b.zaman-a.zaman)[0],dem:t("role",1).sort((a,b)=>(b.demontaj_zaman||0)-(a.demontaj_zaman||0))[0],hucre:t("hucre")[0],kesici:t("kesici")[0]}});
+}
+const xSatir=x=>{const ac=yapi(x.hucre)==="Açık şalt";return XG.map(([g,l,t])=>l.map(a=>ac&&g==="Hücre"&&a!==YAPI?"":xDeg(x[t],a)))};
+function xHareket(wb,kay){
+  const l=[];for(const r of kay){const t=r.key.split("-")[2];if((t!=="role"&&t!=="redresor")||depoda(r))continue;const v=yer[r.key.split("-").slice(0,2).join("-")]||["",""],A=ALANLAR[t],s=(i,g)=>l.push([g,i,TUR[t],...v,r.kabin,r.hucre,...A.map(a=>xDeg(r,a)),r.kisi_ad||""]),mt=xDeg(r,MT);
+    if(r.islem==="demontaj"){s("Demontaj",xDeg(r,"Demontaj tarihi"));if(mt)s("Montaj",mt)}else s("Montaj",mt)}
+  l.sort((a,b)=>(b[0]||0)-(a[0]||0));
+  xTablo(wb,"Montaj ve Demontaj",["Tarih","İşlem","Cihaz","İl","İlçe","Kabin","Hücre","Markası","Modeli","Seri no","Üretim tarihi","Çalışma gerilimi","Kaydeden"],l,[13,12,11,12,14,26,30,16,18,20,13,13,14]);
+}
+let xMesgul=false;
+async function xCalis(b,m,is){
+  if(xMesgul)return;xMesgul=true;b.disabled=true;const d=(t,x)=>{m.textContent=t;m.className="kucuk"+(x?" hata":" dim")};d("Hazırlanıyor.");
+  try{await is(d)}catch(e){d(eskiVt(e)||"Excel hazırlanamadı. Bağlantınızı kontrol edip yeniden deneyin.",1)}finally{xMesgul=false;b.disabled=false}
+}
+async function xIstasyon(d){
+  const il=$("xIl").value,ic=$("xIlce").value,yalniz=$("xDolu").checked,on=ic||il,wb=await xKur();d("Kayıtlar alınıyor.");
+  const[kb,ky]=await Promise.all([xHepsi(()=>{const q=sb.from("kabinler").select("id,key,ad,scada,hucreler");return ic?q.eq("key",ic):il?q.like("key",il+"-%"):q}),xHepsi(()=>{const q=sb.from("kayitlar").select();return on?q.like("key",on+"-%"):q})]);
+  if(il&&!ic)ky.push(...await xHepsi(()=>sb.from("kayitlar").select().like("key","depo-"+il+"-%")));
+  const kay=ky.map(cevir),yerli=kay.filter(r=>!depoda(r)),grup=new Map(kb.map(k=>[k.id,{...k,kay:[]}]));
+  for(const r of yerli){const yk=r.key.split("-").slice(0,2).join("-"),i=r.kabin_id&&grup.has(r.kabin_id)?r.kabin_id:yk+"|"+slug(r.kabin||"");if(!grup.has(i))grup.set(i,{key:yk,ad:r.kabin||"Kabini yazılmamış",hucreler:[],kay:[]});grup.get(i).kay.push(r)}
+  const v=k=>yer[k.key]||["",""],G=[...grup.values()].filter(k=>k.kay.length||!yalniz).sort((a,b)=>v(a).join().localeCompare(v(b).join(),"tr")||a.ad.localeCompare(b.ad,"tr",{numeric:true}));
+  if(!G.length)return d("Bu seçimde bilgi girilen kabin yok. Boş kabinleri de istiyorsanız kutunun işaretini kaldırın.",1);
+  d(G.length+" kabin yazılıyor.");await new Promise(r=>setTimeout(r,30));
+  const oz=[],hu=[],rd=[];
+  for(const k of G){const y=[...v(k),k.ad],h=xHucre(k,k.kay),at=x=>["Akım trafosu primer","Akım trafosu sekonder","Akım trafosu cinsi"].some(a=>xDeg(x.hucre,a)),R=k.kay.filter(r=>r.key.endsWith("-redresor")),s=f=>h.filter(f).length;
+    oz.push([...y,h.length,s(x=>yapi(x.hucre)==="Açık şalt"),s(x=>x.role),k.kay.filter(r=>r.key.endsWith("-role")&&r.islem==="demontaj").length,s(at),s(x=>x.kesici),R.filter(r=>r.islem!=="demontaj").length,s(x=>!x.role)]);
+    for(const x of h)hu.push([...y,x.no,x.ad,...xSatir(x).flat()]);
+    for(const r of R)rd.push([...y,...ALANLAR.redresor.map(a=>xDeg(r,a)),r.islem==="demontaj"?"Demontaj edildi":"Montajlı",xDeg(r,MT),xDeg(r,"Demontaj tarihi"),zaman(r.zaman),r.kisi_ad||""])}
+  xTablo(wb,"Özet",["İl","İlçe","Kabin","Hücre sayısı","Açık şalt","Montaj edilen röle","Demontaj edilen röle","Akım trafosu girilen","Kesici girilen","Redresör","Rölesi girilmemiş hücre"],oz,[12,14,30,11,10,13,13,13,11,11,15]);
+  xTablo(wb,"Hücreler",["İl","İlçe","Kabin","Hücre no","Hücre adı",...XG.flatMap(g=>g[1].map(xBas))],hu,[11,13,26,9,30,11,14,28,9,10,10,11,13,14,14,18,11,12,12,14,14,18,11,12,12,20,16,9,10,11,11,11],[["Yer",5],...XG.map(g=>[g[0],g[1].length])],5);
+  xHareket(wb,yerli);
+  xTablo(wb,"Redresörler",["İl","İlçe","Kabin","Markası","Modeli","Seri no","Üretim tarihi","Çalıştırma gerilimi","Durumu",MT,"Demontaj tarihi","Kayıt zamanı","Kaydeden"],rd,[11,13,28,16,18,18,13,13,16,13,13,17,14]);
+  if(!ic)xTablo(wb,"Depo",["Depo","Cihaz","Markası","Modeli","Seri no","Üretim tarihi","Çalışma gerilimi","Kayıt zamanı","Kaydeden"],kay.filter(depoda).sort((a,b)=>a.key.localeCompare(b.key)).map(r=>{const t=r.key.split("-")[2];return[yer[r.key.split("-").slice(0,2).join("-")]?.[0]||"",TUR[t]||"",...ALANLAR[t].map(a=>xDeg(r,a)),zaman(r.zaman),r.kisi_ad||""]}),[20,12,16,20,20,14,14,17,14]);
+  await xIndir(wb,ic?yer[ic].join("_")+"_istasyonlar":il?ILLER.find(x=>slug(x[0])===il)[0]+"_istasyonlar":"Tum_istasyonlar");d(`İndirildi: ${G.length} kabin, ${hu.length} hücre.`);
+}
+async function xResim(wb,yol){ // fotoğrafı küçültüp dosyaya bir kez koyar; alınamazsa null
+  try{const o=await fetch(urller[yol].u);if(!o.ok)throw 0;const m=await createImageBitmap(await o.blob()),q=Math.min(1,1100/Math.max(m.width,m.height)),c=document.createElement("canvas");c.width=Math.round(m.width*q);c.height=Math.round(m.height*q);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0,c.width,c.height);m.close();
+    return{id:wb.addImage({base64:c.toDataURL("image/jpeg",.75),extension:"jpeg"}),w:c.width,h:c.height}}catch{return null}
+}
+const AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+// Röle montaj ve demontajları, seçilen yıl ve aylar için fotoğraflarıyla
+async function xRole(d){
+  const il=$("xIl").value,ic=$("xIlce").value,on=ic||il,yil=$("xYil").value,is=$("xIs").value,a1=yil?+$("xAy1").value:0,a2=yil?+$("xAy2").value:11,ayli=a1>0||a2<11,don=yil+(ayli?" "+AY[a1]+(a2>a1?"-"+AY[a2]:""):""),wb=await xKur();d("Kayıtlar alınıyor.");
+  const al=t=>xHepsi(()=>{const q=sb.from(t).select();return on?q.like("key",on+"-%"):q}),[ky,fo]=await Promise.all([al("kayitlar"),al("kabin_foto")]);
+  const tum=ky.map(cevir).filter(r=>!depoda(r)),kay=tum.filter(r=>r.key.endsWith("-role")),yk=r=>r.key.split("-").slice(0,2).join("-"),uy=t=>t&&(!yil||String(t.getUTCFullYear())===yil&&t.getUTCMonth()>=a1&&t.getUTCMonth()<=a2);
+  // Ek fotoğraflar hücreye bağlıdır; çekildiği anda o hücrede olan röleye verilir
+  const ek=new Map(),huc=new Map();for(const r of kay){const k=r.kabin_id+"|"+r.hucre;if(!huc.has(k))huc.set(k,[]);huc.get(k).push(r)}
+  for(const f of fo.sort((a,b)=>a.zaman<b.zaman?-1:1)){const sok=f.aciklama==="Sökülen röle";if(!sok&&f.aciklama!=="Takılan röle")continue;
+    const l=(huc.get(f.kabin_id+"|"+f.hucre)||[]).filter(r=>r.zaman<=Date.parse(f.zaman)+6e4).sort((a,b)=>b.zaman-a.zaman),dm=r=>r.islem==="demontaj",r=sok?l.find(dm):l.find(r=>!dm(r))||l[0];if(r)ek.set(r.id,[...(ek.get(r.id)||[]),f.foto])}
+  // Hücre ve kesicinin montaj tarihi yoktur; yıl, kayıt tarihine göre seçilir
+  const ekT=new Map();for(const f of fo){const t=FAC[f.aciklama];if(t==="hucre"||t==="kesici"){const k=t+"|"+f.kabin_id+"|"+f.hucre;ekT.set(k,[...(ekT.get(k)||[]),f.foto])}}
+  const diger=t=>tum.filter(r=>r.key.endsWith("-"+t)&&r.hucre).map(r=>{const e=ekT.get(t+"|"+r.kabin_id+"|"+r.hucre);if(e)ek.set(r.id,e);return[xGun(gun(r.zaman)),r]}).filter(([t,r])=>uy(t)&&(dolu(r)||ek.has(r.id))).sort((a,b)=>yerAd(yer[yk(a[1])]||["",""]).localeCompare(yerAd(yer[yk(b[1])]||["",""]),"tr")||(a[1].kabin||"").localeCompare(b[1].kabin||"","tr")||a[1].hucre.localeCompare(b[1].hucre,"tr",{numeric:true})),HC=diger("hucre"),KS=diger("kesici");
+  const M=[],S=[],Y=[];for(const r of kay){const mt=xDeg(r,MT),dt=r.islem==="demontaj"?xDeg(r,"Demontaj tarihi"):"";
+    if(is!=="demontaj"){if(mt?uy(mt):!yil&&!dt)M.push([mt,r]);else if(!mt&&!dt)Y.push(["",r])}if(is!=="montaj"&&dt&&uy(dt))S.push([dt,r])}
+  if(!M.length&&!S.length&&!HC.length&&!KS.length)return d(`${yil?don+(ayli?" döneminde":" yılında"):"Seçtiğiniz yerde"} röle ${is||"montaj veya demontaj"}, hücre ve kesici kaydı yok.${Y.length?` Montaj tarihi yazılmamış ${Y.length} röle var.`:""}`,1);
+  for(const l of[M,S])l.sort((a,b)=>(b[0]||0)-(a[0]||0));
+  const fl=r=>[...new Set([r.foto,...(ek.get(r.id)||[])].filter(Boolean))],hep=[...new Set([...M,...S,...HC,...KS].flatMap(x=>fl(x[1])))];
+  if(hep.length>400&&!confirm(`${hep.length} fotoğraf var. Dosya büyük olur ve uzun sürer. Devam edilsin mi? Vazgeçip il seçerseniz daha hızlı iner.`))return d("Vazgeçildi. İl veya ilçe seçip yeniden deneyin.");
+  const res=new Map();let biten=0;
+  for(let i=0;i<hep.length;i+=100){const p=hep.slice(i,i+100);await imzala(p.map(foto=>({foto})));await Promise.all([0,1,2,3].map(async()=>{while(p.length){const f=p.shift();res.set(f,await xResim(wb,f));d(`Fotoğraf ${++biten} / ${hep.length}`)}}))}
+  const oz=new Map();
+  for(const[i,l]of[M,S,HC,KS].entries())for(const[t,r]of l){const v=yer[yk(r)]||["",""],k=[t?t.getUTCFullYear():0,t?t.getUTCMonth():-1,...v,r.kabin||"Kabini yazılmamış"],a=k.join("|");if(!oz.has(a))oz.set(a,[...k,0,0,0,0]);oz.get(a)[5+i]++}
+  xTablo(wb,"Özet",["Kabin","İl","İlçe","Yıl","Ay","Montaj edilen röle","Demontaj edilen röle","Hücre","Kesici"],[...[...oz.values()].sort((a,b)=>a[0]-b[0]||a[1]-b[1]||a.slice(2,5).join().localeCompare(b.slice(2,5).join(),"tr")).map(x=>[x[4],x[2],x[3],x[0]||"Tarihsiz",x[1]<0?"":AY[x[1]],...x.slice(5)]),["Toplam","","","","",M.length,S.length,HC.length,KS.length]],[30,13,14,11,12,14,14,11,11]);
+  const one=a=>[a[3],a[4],a[0],a[1],a[2],...a.slice(5)]; // kabin ve hücre başta, kaydırınca sabit kalır
+  const BAS=["İl","İlçe","Kabin","Hücre","Markası","Modeli","Seri no","Üretim tarihi","Çalışma gerilimi","Kaydeden"],GEN=[13,11,13,22,24,14,16,19,12,12,13],sat=([t,r])=>[t,...(yer[yk(r)]||["",""]),r.kabin,r.hucre,...ALANLAR.role.map(a=>xDeg(r,a)),r.kisi_ad||""];
+  let alinmayan=0;for(const f of hep)if(!res.get(f))alinmayan++;
+  const say=(ad,tar,l,B=BAS,G=GEN,st=sat)=>{if(!l.length)return;const n=Math.max(1,...l.map(x=>fl(x[1]).length)),ws=xTablo(wb,ad,[...one([tar,...B]),...Array.from({length:n},(_,i)=>n>1?"Fotoğraf "+(i+1):"Fotoğraf")],l.map(x=>[...one(st(x)),...Array(n).fill("")]),[...one(G),...Array(n).fill(36)],null,2);
+    l.forEach((_,i)=>ws.getCell(i+2,1).font=XF.b);
+    l.forEach((x,i)=>{const g=fl(x[1]);ws.getRow(i+2).height=g.length?255:24;g.forEach((f,j)=>{const m=res.get(f);if(!m){xYaz(ws,i+2,B.length+2+j,"Fotoğraf alınamadı",{c:1});return}const q=Math.min(245/m.w,328/m.h),w=m.w*q,k=m.h*q;
+      ws.addImage(m.id,{tl:{nativeCol:B.length+1+j,nativeColOff:Math.round((257-w)/2*9525),nativeRow:i+1,nativeRowOff:Math.round((340-k)/2*9525)},ext:{width:w,height:k}})})})};
+  say("Montaj","Montaj tarihi",M);say("Demontaj","Demontaj tarihi",S);
+  const alt=(ad,A,l,g)=>say(ad,"Kayıt tarihi",l,["İl","İlçe","Kabin","Hücre",...A.map(a=>a===YAPI?"Hücre yapısı":a),"Kaydeden"],[13,11,13,22,24,...g,13],([t,r])=>[t,...(yer[yk(r)]||["",""]),r.kabin,r.hucre,...A.map(a=>yapi(r)==="Açık şalt"&&ALANLAR.hucre.indexOf(a)>-1&&ALANLAR.hucre.indexOf(a)<4?"":xDeg(r,a)),r.kisi_ad||""]);
+  alt("Hücre",[YAPI,...ALANLAR.hucre],HC,[12,13,24,10,11,13,13,13]);alt("Kesici",ALANLAR.kesici,KS,[18,16,10,10,12,12,12]);if(yil&&Y.length)xTablo(wb,"Montaj tarihi yazılmamış",one(["Montaj tarihi",...BAS]),Y.map(x=>one(sat(x))),one(GEN),null,2);
+  d("Dosya hazırlanıyor.");await new Promise(r=>setTimeout(r,30));await xIndir(wb,[ic?yer[ic].join("_"):il?ILLER.find(x=>slug(x[0])===il)[0]:"Tum",don,"fotografli_rapor",is].filter(Boolean).join("_"));
+  d(`İndirildi: ${M.length} montaj, ${S.length} demontaj, ${HC.length} hücre, ${KS.length} kesici, ${hep.length-alinmayan} fotoğraf.${alinmayan?` ${alinmayan} fotoğraf alınamadı.`:""}${yil&&Y.length?` Montaj tarihi yazılmamış ${Y.length} röle ayrı sayfada.`:""}`,!!alinmayan);
+}
+async function xKabin(d){
+  const id=hId,k=bul(id),yk=hYk,wb=await xKur();d("Kayıtlar alınıyor.");
+  const[ky,fo]=await Promise.all([xHepsi(()=>sb.from("kayitlar").select().eq("kabin_id",id)),xHepsi(()=>sb.from("kabin_foto").select().eq("kabin_id",id))]);
+  const kay=ky.map(cevir),h=xHucre(k,kay),v=yer[yk],bas=`${k.ad}  |  ${yerAd(v)}`,R=kay.filter(r=>r.key.endsWith("-redresor")&&r.islem!=="demontaj");
+  const g=xSayfa(wb,"Genel");[3,22,30,46].forEach((w,i)=>g.getColumn(i+1).width=w);for(let c=2;c<5;c++)xYaz(g,2,c,c===2?"KABİN RAPORU":"",{w:1,c:1,f:XS.mavi});g.mergeCells(2,2,2,4);g.getCell(2,2).font={...XF.w,size:14};g.getRow(2).height=30;
+  let r=4;[["Kabin",[["Kabin adı",k.ad],["İl",v[0]],["İlçe",v[1]],["SCADA",k.scada||"Yok"],["Rapor tarihi",xGun(gun(Date.now()))]]],["Özet",[["Hücre sayısı",h.length],["Açık şalt olan",h.filter(x=>yapi(x.hucre)==="Açık şalt").length],["Rölesi girilen",h.filter(x=>x.role).length],["Kesicisi girilen",h.filter(x=>x.kesici).length]]],...(R.length?R:[null]).map((x,i)=>["Redresör"+(R.length>1?" "+(i+1):""),[...ALANLAR.redresor,MT].map(a=>[a.replace("Redresör markası","Markası"),xDeg(x,a)])])].forEach(([t,l],i)=>{
+    const f=i%2?null:XS.gri,b=r;for(const[a,y]of l){xYaz(g,r,2,r===b?t:"",{b:1,c:1,f});xYaz(g,r,3,a,{b:1,f});xYaz(g,r,4,y,{f}).alignment={...XA.l,horizontal:"left"};g.getRow(r++).height=19}g.mergeCells(b,2,r-1,2)});
+  const w=xSayfa(wb,"Hücre Bilgileri",true,{state:"frozen",xSplit:2,ySplit:4});w.pageSetup.fitToWidth=Math.max(1,Math.ceil(h.length/9));w.pageSetup.printTitlesColumn="A:B";w.getColumn(1).width=15;w.getColumn(2).width=18;
+  const u=xYaz(w,1,1,bas,{b:1,k:1});u.font={...XF.b,size:13};u.alignment={vertical:"middle"};w.getRow(1).height=26;w.getRow(4).height=32;
+  for(const[y,t,a]of[[3,"Hücre no","no"],[4,"Hücre adı","ad"]]){xYaz(w,y,1,t,{w:1,c:1,f:XS.mavi});xYaz(w,y,2,"",{f:XS.mavi});w.mergeCells(y,1,y,2);h.forEach((x,i)=>{xYaz(w,y,i+3,x[a],a==="no"?{w:1,c:1,f:XS.mavi}:{b:1,c:1,f:XS.gri});w.getColumn(i+3).width=21})}
+  const S=h.map(xSatir);r=5;XG.forEach(([t,l],i)=>{const f=i%2?XS.gri:null,b=r;l.forEach((a,j)=>{xYaz(w,r,1,j?"":t,{b:1,c:1,f});xYaz(w,r,2,xBas(a),{b:1,f});S.forEach((s,c)=>{xYaz(w,r,c+3,s[i][j],{f}).alignment={...XA.l,horizontal:"left"}});w.getRow(r++).height=/^(Model|Tipi)$/.test(a)?30:18});w.mergeCells(b,1,r-1,1)});
+  xHareket(wb,kay);
+  const F=[...kay.filter(x=>x.foto).map(x=>({yol:x.foto,hucre:x.hucre,ad:{redresor:"Redresör",role:x.islem==="demontaj"?"Sökülen röle":"Takılı röle",hucre:yapi(x)==="Açık şalt"?"Akım trafosu":"Hücre",kesici:"Kesici"}[x.key.split("-")[2]]})),...fo.map(x=>({yol:x.foto,hucre:x.hucre,ad:x.aciklama||(x.hucre?"":GENEL)}))].sort((a,b)=>(b.ad===GF)-(a.ad===GF)||(a.hucre||"").localeCompare(b.hucre||"","tr",{numeric:true}));
+  let alinmayan=0;
+  if(F.length){const p=xSayfa(wb,"Fotoğraflar",true);p.pageSetup.margins={left:.3,right:.3,top:.35,bottom:.5,header:.2,footer:.2};p.getColumn(1).width=2;for(let c=2;c<4;c++){p.getColumn(c).width=72;xYaz(p,1,c,c===2?bas:"",{b:1,c:1,k:1})}p.mergeCells(1,2,1,3);p.getRow(1).height=26;await imzala(F.map(x=>({foto:x.yol})));
+    for(let i=0;i<F.length;i++){d(`Fotoğraf ${i+1} / ${F.length}`);const x=F[i],y=3+Math.floor(i/2)*3,c=2+i%2;xYaz(p,y,c,[x.hucre,x.ad].filter(Boolean).join(", "),{b:1,c:1,f:XS.gri});xYaz(p,y+1,c,"");xYaz(p,y+2,c,"");p.mergeCells(y+1,c,y+2,c);p.getRow(y).height=28;p.getRow(y+1).height=p.getRow(y+2).height=231;
+      try{const o=await fetch(urller[x.yol].u);if(!o.ok)throw 0;const m=await createImageBitmap(await o.blob()),q=Math.min(1,1600/Math.max(m.width,m.height)),cv=document.createElement("canvas");cv.width=Math.round(m.width*q);cv.height=Math.round(m.height*q);const cx=cv.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(m,0,0,cv.width,cv.height);m.close();
+        const n=Math.min(490/cv.width,600/cv.height),gw=cv.width*n,gh=cv.height*n;p.addImage(wb.addImage({base64:cv.toDataURL("image/jpeg",.8),extension:"jpeg"}),{tl:{nativeCol:c-1,nativeColOff:Math.round((509-gw)/2*9525),nativeRow:y,nativeRowOff:Math.max(0,Math.round((616-gh)/2*9525))},ext:{width:gw,height:gh}});
+      }catch{alinmayan++;xYaz(p,y+1,c,"Fotoğraf alınamadı",{c:1})}
+      if(i%2===1&&i<F.length-1)p.getRow(y+2).addPageBreak()}}
+  d("Dosya hazırlanıyor.");await new Promise(r=>setTimeout(r,30));await xIndir(wb,"Kabin_"+k.ad);d(`İndirildi: ${h.length} hücre, ${F.length-alinmayan} fotoğraf.`+(alinmayan?` ${alinmayan} fotoğraf alınamadı.`:""),!!alinmayan);
+}
+async function csv(){
+  const l=suz();if(!l.length){$("bilgi").textContent="İndirilecek kayıt yok.";$("bilgi").hidden=false;return}
+  const ks=[...new Set(l.flatMap(r=>D(r).map(x=>x.ad+(x.birim?" ("+x.birim+")":""))))],v=yer[key.split("-").slice(0,2).join("-")];
+  const q=s=>{s=String(s??"");if(/^[=+\-@\t\r]/.test(s)&&!/^[+-]?[\d.,]+$/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'};
+  const m=[["Kayıt zamanı","İl","İlçe","Tür","Durum","Demontaj zamanı","Kabin","Hücre","Cihaz",...ks,"Fotoğraftaki yazılar","Not","Kaydeden"],...l.map(r=>[zaman(r.zaman),...v,TUR[rol()],DURUM[drm(r)],r.demontaj_zaman?dTarih(r.demontaj_zaman):"",r.kabin,r.hucre,r.cihaz,...ks.map(k=>D(r).find(x=>x.ad+(x.birim?" ("+x.birim+")":"")===k)?.deger??""),r.foto_metin,r.not,r.kisi_ad||""])];
+  const a=document.createElement("a"),u=URL.createObjectURL(new Blob(["\ufeff"+m.map(a=>a.map(q).join(";")).join("\r\n")],{type:"text/csv"}));a.href=u;a.download=key+".csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1e4);
+}
+/* Supabase e-posta ister: "devran" arka planda "devran@role.local" olur. Bu adrese posta gitmez. */
+const KUL_EK="@role.local",kulAd=s=>kucuk(s).replace(/[çğıöşü]/g,c=>({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u"})[c]).replace(/[^a-z0-9._-]/g,"");
+function girisSayfa(){
+  yt=null;V="giris";key="";document.body.classList.remove("salt","yonsuz");$("salt").hidden=true;$("yol").innerHTML='<a href="#ana">Röle ve redresör kayıtları</a>';$("cikis").hidden=true;durum(sb?"Giriş yapılmadı":"Kurulum bekliyor");
+  if(!sb){$("sayfa").innerHTML='<section class="band"><div class="in"><h1>Kurulum tamamlanmadı</h1><p style="margin-top:16px;max-width:60ch">Bu dosyanın başındaki AYAR satırına Supabase proje adresi ve publishable anahtarı yazılmalı.</p></div></section>';return}
+  $("sayfa").innerHTML=`<section class="band"><div class="in" style="max-width:440px"><h1>Giriş yapın</h1><form id="giris" style="margin-top:24px"><label for="gKul">Kullanıcı adı<input id="gKul" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="120" required></label><label for="gSifre">Şifre<input id="gSifre" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required></label><label class="onay" for="gGor"><input type="checkbox" id="gGor">Şifreyi göster</label><button class="main">Giriş yap</button><p id="gMesaj" class="hata" role="alert"></p><p class="dim" style="font-size:14px">Kullanıcı adınız, girdiğiniz kayıtların yanında görünür. Hesabınız yoksa site yöneticisinden isteyin.</p></form></div></section>`;
+  $("gGor").onchange=e=>$("gSifre").type=e.target.checked?"text":"password";
+  $("giris").onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector("button");b.disabled=true;$("gMesaj").textContent="";const g=$("gKul").value.trim(),posta=g.includes("@")?g:kulAd(g)+KUL_EK;
+    const sf=$("gSifre").value,dene=password=>sb.auth.signInWithPassword({email:posta,password}).catch(error=>({error}));
+    let{error}=await dene(sf);if(error?.code==="invalid_credentials"&&sf.trim()&&sf!==sf.trim())({error}=await dene(sf.trim())); // telefon klavyesi sona boşluk ekleyebiliyor
+    if(error&&$("gMesaj")){b.disabled=false;$("gMesaj").textContent=error.code==="invalid_credentials"?`Kullanıcı adı veya şifre yanlış. Yazdığınız ad: ${g}. "Şifreyi göster" kutusunu işaretleyip büyük küçük harfleri kontrol edin.`:error.status===429?"Çok fazla deneme yapıldı. Biraz bekleyip yeniden deneyin.":error.code==="email_not_confirmed"?"Bu hesap onaylanmamış. Yöneticiye haber verin.":`Sunucuya ulaşılamadı. Wi-Fi yerine mobil internetle deneyin.${error.code||error.status?" (Hata: "+(error.code||error.status)+")":""}`}};
+}
+function basla(){
+  $("cikis").hidden=false;uyari("");durum("Bağlanıyor");const ki=ILLER.find(x=>slug(x[0])===slug(ad));if(ki&&["","#ana"].includes(location.hash))history.replaceState(null,"","#"+slug(ki[0]));yt=null;git();yetkiGetir();anaGetir();kabinSayGetir();
+  kanal=sb.channel("kayitlar").on("postgres_changes",{event:"*",schema:"public",table:"kayitlar"},yenile)
+    .subscribe(d=>{if(!oturum)return;if(d==="SUBSCRIBED"){durum("Canlı",true);yenile()}else durum("Yeniden bağlanıyor")});
+  fetch(AYAR.url+"/auth/v1/settings",{headers:{apikey:AYAR.anahtar}}).then(r=>r.json()).then(a=>{if(a.disable_signup===false)uyari("Yönetici uyarısı: Yeni üyelik herkese açık. Supabase > Authentication ayarlarında yeni kullanıcı kaydını kapatın; yoksa yabancılar hesap açıp verileri görebilir.")}).catch(()=>{});
+}
+function oturumDegisti(o){
+  const v=oturum?.user?.id,y=o?.user?.id;oturum=o;ad=(o?.user?.email||"").split("@")[0];$("cikis").textContent=ad?"Çıkış ("+ad+")":"Çıkış";if(v===y&&V)return;
+  if(kanal){sb.removeChannel(kanal);kanal=null}if(fKanal){sb.removeChannel(fKanal);fKanal=null}son=sayim=liste=null;urller={};taslak={};hTas={};kabinler={};kabinSay=null;foto=null;isNo++;
+  if(y)basla();else{uyari("");girisSayfa()}
+}
+try{localStorage.removeItem("kayit-ad")}catch{}
+addEventListener("hashchange",git);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&oturum)yenile()});addEventListener("online",()=>oturum&&yenile());
+$("cikis").onclick=async()=>{await sb.auth.signOut({scope:"local"});if(!oturum||location.hash)history.replaceState(null,"",location.pathname)};
+if(AYAR.url&&AYAR.anahtar&&window.supabase){sb=supabase.createClient(AYAR.url,AYAR.anahtar);sb.auth.onAuthStateChange((_,o)=>setTimeout(()=>oturumDegisti(o)))}
+else girisSayfa();
+}
+</script></body></html>
